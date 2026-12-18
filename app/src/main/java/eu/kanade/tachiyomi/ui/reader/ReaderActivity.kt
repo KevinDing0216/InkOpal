@@ -980,6 +980,7 @@ class ReaderActivity : BaseActivity() {
                 }
                 .launchIn(lifecycleScope)
 
+            binding.navigationOverlay.setEinkMode(readerPreferences.einkMode.get())
             readerPreferences.einkMode.changes()
                 .onEach { binding.navigationOverlay.setEinkMode(it) }
                 .launchIn(lifecycleScope)

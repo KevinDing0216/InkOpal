@@ -23,6 +23,7 @@ class ReaderNavigationOverlayView(context: Context, attributeSet: AttributeSet) 
     private var navigation: ViewerNavigation? = null
 
     private var einkMode = false
+    private var hasShownOnStart = false
 
     fun setEinkMode(enabled: Boolean) {
         if (einkMode == enabled) return
@@ -31,13 +32,17 @@ class ReaderNavigationOverlayView(context: Context, attributeSet: AttributeSet) 
     }
 
     fun setNavigation(navigation: ViewerNavigation, showOnStart: Boolean) {
-        val firstLaunch = this.navigation == null
         this.navigation = navigation
         invalidate()
 
-        if (isVisible || (!showOnStart && firstLaunch) || navigation is DisabledNavigation) {
+        if (!showOnStart || navigation is DisabledNavigation) {
+            hideOverlay()
             return
         }
+        if (isVisible || hasShownOnStart) {
+            return
+        }
+        hasShownOnStart = true
 
         if (einkMode) {
             viewPropertyAnimator?.cancel()
@@ -57,6 +62,13 @@ class ReaderNavigationOverlayView(context: Context, attributeSet: AttributeSet) 
                 viewPropertyAnimator = null
             }
         viewPropertyAnimator?.start()
+    }
+
+    private fun hideOverlay() {
+        viewPropertyAnimator?.cancel()
+        viewPropertyAnimator = null
+        alpha = 1f
+        isVisible = false
     }
 
     private val regionPaint = Paint()
@@ -112,10 +124,7 @@ class ReaderNavigationOverlayView(context: Context, attributeSet: AttributeSet) 
         super.performClick()
 
         if (einkMode) {
-            viewPropertyAnimator?.cancel()
-            viewPropertyAnimator = null
-            alpha = 1f
-            isVisible = false
+            hideOverlay()
             return true
         }
 
