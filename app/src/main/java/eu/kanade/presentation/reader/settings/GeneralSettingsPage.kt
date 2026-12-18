@@ -37,6 +37,7 @@ private val flashColors = listOf(
 internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
     val readerTheme by viewModel.preferences.readerTheme.collectAsState()
     val einkMode by viewModel.preferences.einkMode.collectAsState()
+    val readWithVolumeKeys by viewModel.preferences.readWithVolumeKeys.collectAsState()
 
     val flashPageState by viewModel.preferences.flashOnPageChange.collectAsState()
 
@@ -128,6 +129,18 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
         label = stringResource(MR.strings.pref_read_with_long_tap),
         pref = viewModel.preferences.readWithLongTap,
     )
+
+    CheckboxItem(
+        label = stringResource(MR.strings.pref_read_with_volume_keys),
+        pref = viewModel.preferences.readWithVolumeKeys,
+    )
+
+    if (readWithVolumeKeys) {
+        CheckboxItem(
+            label = stringResource(MR.strings.pref_read_with_volume_keys_inverted),
+            pref = viewModel.preferences.readWithVolumeKeysInverted,
+        )
+    }
 
     CheckboxItem(
         label = stringResource(MR.strings.pref_always_show_chapter_transition),

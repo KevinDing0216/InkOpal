@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -88,6 +89,7 @@ import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
@@ -117,6 +119,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.EinkGlobalPaging
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -129,6 +132,7 @@ import kotlin.time.times
 class MainActivity : BaseActivity() {
 
     private val graph: AppGraph by lazy { metroGraph() }
+    private val readerPreferences: ReaderPreferences by lazy { graph.readerPreferences }
 
     @Inject private lateinit var libraryPreferences: LibraryPreferences
 
@@ -146,9 +150,45 @@ class MainActivity : BaseActivity() {
     var ready = false
 
     private var navigator: Navigator? = null
+    private var volumeKeyConsumed = false
 
     init {
         registerSecureActivity(this)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (handleVolumeKeyPageTurn(event)) return true
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun handleVolumeKeyPageTurn(event: KeyEvent): Boolean {
+        if (event.keyCode != KeyEvent.KEYCODE_VOLUME_DOWN && event.keyCode != KeyEvent.KEYCODE_VOLUME_UP) {
+            return false
+        }
+        if (!readerPreferences.readWithVolumeKeys.get()) {
+            volumeKeyConsumed = false
+            return false
+        }
+        when (event.action) {
+            KeyEvent.ACTION_DOWN -> {
+                if (event.repeatCount == 0) {
+                    val pager = EinkGlobalPaging.activePager ?: return false
+                    volumeKeyConsumed = true
+                    val forward = (event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) !=
+                        readerPreferences.readWithVolumeKeysInverted.get()
+                    lifecycleScope.launch {
+                        if (forward) pager.goDown() else pager.goUp()
+                    }
+                }
+                return volumeKeyConsumed
+            }
+            KeyEvent.ACTION_UP -> {
+                val consumed = volumeKeyConsumed
+                volumeKeyConsumed = false
+                return consumed
+            }
+            else -> return volumeKeyConsumed
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
