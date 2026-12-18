@@ -40,6 +40,7 @@ fun FastScrollLazyVerticalGrid(
 ) {
     val einkMode = LocalEinkMode.current
     val lockedPaging = einkMode && !reverseLayout
+    val pager = rememberEinkPageNavigator(state)
     val effectiveContentPadding = if (lockedPaging) {
         contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
     } else {
@@ -48,7 +49,9 @@ fun FastScrollLazyVerticalGrid(
     Box(modifier = modifier) {
         if (lockedPaging) {
             LazyVerticalGrid(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .einkPageSwipe(pager),
                 columns = columns,
                 state = state,
                 contentPadding = effectiveContentPadding,
@@ -85,7 +88,7 @@ fun FastScrollLazyVerticalGrid(
         }
         if (!reverseLayout) {
             EinkScrollControls(
-                state = state,
+                pager = pager,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(EinkPageControlsMargin),

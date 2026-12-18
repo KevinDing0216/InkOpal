@@ -36,7 +36,9 @@ import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.EinkPageControlsClearance
 import tachiyomi.presentation.core.components.EinkScrollControls
+import tachiyomi.presentation.core.components.einkPageSwipe
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.components.rememberEinkPageNavigator
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
@@ -128,7 +130,11 @@ fun BrowseSourceContent(
 
     val gridState = rememberLazyGridState()
     val listState = rememberLazyListState()
+    val gridPager = rememberEinkPageNavigator(gridState)
+    val listPager = rememberEinkPageNavigator(listState)
     val einkMode = LocalEinkMode.current
+    val activePager = if (displayMode == LibraryDisplayMode.List) listPager else gridPager
+    val contentModifier = if (einkMode) Modifier.einkPageSwipe(activePager) else Modifier
     val adjustedContentPadding = if (einkMode) {
         contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
     } else {
@@ -141,6 +147,7 @@ fun BrowseSourceContent(
                 BrowseSourceComfortableGrid(
                     mangaList = mangaList,
                     state = gridState,
+                    modifier = contentModifier,
                     columns = columns,
                     contentPadding = adjustedContentPadding,
                     onMangaClick = onMangaClick,
@@ -151,6 +158,7 @@ fun BrowseSourceContent(
                 BrowseSourceList(
                     mangaList = mangaList,
                     state = listState,
+                    modifier = contentModifier,
                     contentPadding = adjustedContentPadding,
                     onMangaClick = onMangaClick,
                     onMangaLongClick = onMangaLongClick,
@@ -160,6 +168,7 @@ fun BrowseSourceContent(
                 BrowseSourceCompactGrid(
                     mangaList = mangaList,
                     state = gridState,
+                    modifier = contentModifier,
                     columns = columns,
                     contentPadding = adjustedContentPadding,
                     onMangaClick = onMangaClick,
@@ -171,11 +180,7 @@ fun BrowseSourceContent(
         val controlsModifier = Modifier
             .align(Alignment.BottomEnd)
             .padding(16.dp)
-        if (displayMode == LibraryDisplayMode.List) {
-            EinkScrollControls(state = listState, modifier = controlsModifier)
-        } else {
-            EinkScrollControls(state = gridState, modifier = controlsModifier)
-        }
+        EinkScrollControls(pager = activePager, modifier = controlsModifier)
     }
 }
 

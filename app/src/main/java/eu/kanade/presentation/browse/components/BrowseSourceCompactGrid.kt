@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -29,9 +30,11 @@ fun BrowseSourceCompactGrid(
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
     state: LazyGridState = rememberLazyGridState(),
+    modifier: Modifier = Modifier,
 ) {
     val einkMode = LocalEinkMode.current
     LazyVerticalGrid(
+        modifier = modifier,
         columns = columns,
         state = state,
         contentPadding = contentPadding + PaddingValues(8.dp),

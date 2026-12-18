@@ -52,7 +52,9 @@ import mihon.icons.materialsymbols.rounded.Sync
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.EinkPageControlsClearance
 import tachiyomi.presentation.core.components.EinkScrollControls
+import tachiyomi.presentation.core.components.einkPageSwipe
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.components.rememberEinkPageNavigator
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.LocalEinkMode
 import tachiyomi.presentation.core.util.plus
@@ -127,6 +129,7 @@ object SettingsMainScreen : Screen() {
                 }
 
                 val einkMode = LocalEinkMode.current
+                val pager = rememberEinkPageNavigator(state)
                 val adjustedContentPadding = if (einkMode) {
                     contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
                 } else {
@@ -135,6 +138,7 @@ object SettingsMainScreen : Screen() {
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(
+                        modifier = if (einkMode) Modifier.einkPageSwipe(pager) else Modifier,
                         state = state,
                         contentPadding = adjustedContentPadding,
                         userScrollEnabled = !einkMode,
@@ -173,7 +177,7 @@ object SettingsMainScreen : Screen() {
                         }
                     }
                     EinkScrollControls(
-                        state = state,
+                        pager = pager,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(16.dp),

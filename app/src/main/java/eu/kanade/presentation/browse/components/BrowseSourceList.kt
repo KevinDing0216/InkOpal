@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -25,9 +26,11 @@ fun BrowseSourceList(
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
     state: LazyListState = rememberLazyListState(),
+    modifier: Modifier = Modifier,
 ) {
     val einkMode = LocalEinkMode.current
     LazyColumn(
+        modifier = modifier,
         state = state,
         contentPadding = contentPadding + PaddingValues(vertical = 8.dp),
         userScrollEnabled = !einkMode,

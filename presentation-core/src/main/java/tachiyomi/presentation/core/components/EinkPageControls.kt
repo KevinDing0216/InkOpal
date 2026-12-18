@@ -2,6 +2,7 @@ package tachiyomi.presentation.core.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -117,82 +119,130 @@ private fun EinkChevronButton(
     }
 }
 
+interface EinkPageNavigator {
+    val canGoUp: Boolean
+    val canGoDown: Boolean
+
+    suspend fun goUp()
+
+    suspend fun goDown()
+}
+
+private class LazyListPageNavigator(private val state: LazyListState) : EinkPageNavigator {
+    private val backStack = mutableStateListOf<PageAnchor>()
+    private val forwardStack = mutableStateListOf<PageAnchor>()
+    private val paging = mutableStateOf(false)
+
+    override val canGoUp: Boolean
+        get() = backStack.isNotEmpty() || state.canScrollBackward
+
+    override val canGoDown: Boolean
+        get() = forwardStack.isNotEmpty() || state.canScrollForward
+
+    override suspend fun goUp() {
+        if (paging.value) return
+        paging.value = true
+        try {
+            state.scrollToPreviousPage(backStack, forwardStack)
+        } finally {
+            paging.value = false
+        }
+    }
+
+    override suspend fun goDown() {
+        if (paging.value) return
+        paging.value = true
+        try {
+            state.scrollToNextPage(backStack, forwardStack)
+        } finally {
+            paging.value = false
+        }
+    }
+}
+
+private class LazyGridPageNavigator(private val state: LazyGridState) : EinkPageNavigator {
+    private val backStack = mutableStateListOf<PageAnchor>()
+    private val forwardStack = mutableStateListOf<PageAnchor>()
+    private val paging = mutableStateOf(false)
+
+    override val canGoUp: Boolean
+        get() = backStack.isNotEmpty() || state.canScrollBackward
+
+    override val canGoDown: Boolean
+        get() = forwardStack.isNotEmpty() || state.canScrollForward
+
+    override suspend fun goUp() {
+        if (paging.value) return
+        paging.value = true
+        try {
+            state.scrollToPreviousPage(backStack, forwardStack)
+        } finally {
+            paging.value = false
+        }
+    }
+
+    override suspend fun goDown() {
+        if (paging.value) return
+        paging.value = true
+        try {
+            state.scrollToNextPage(backStack, forwardStack)
+        } finally {
+            paging.value = false
+        }
+    }
+}
+
 @Composable
-fun EinkScrollControls(
-    state: LazyListState,
-    modifier: Modifier = Modifier,
-) {
-    val backStack = remember(state) { mutableStateListOf<PageAnchor>() }
-    val forwardStack = remember(state) { mutableStateListOf<PageAnchor>() }
-    val paging = remember(state) { mutableStateOf(false) }
+fun rememberEinkPageNavigator(state: LazyListState): EinkPageNavigator {
+    return remember(state) { LazyListPageNavigator(state) }
+}
+
+@Composable
+fun rememberEinkPageNavigator(state: LazyGridState): EinkPageNavigator {
+    return remember(state) { LazyGridPageNavigator(state) }
+}
+
+/**
+ * Turns a vertical swipe into the same discrete page transition as the on-screen controls.
+ * The finger never drags content freely: direction is decided on gesture end, then the page
+ * navigator advances or rewinds through its saved page anchors.
+ */
+@Composable
+fun Modifier.einkPageSwipe(pager: EinkPageNavigator): Modifier {
     val scope = rememberCoroutineScope()
-    EinkScrollControls(
-        canScrollUp = backStack.isNotEmpty() || state.canScrollBackward,
-        canScrollDown = forwardStack.isNotEmpty() || state.canScrollForward,
-        onScrollUp = {
-            if (!paging.value) {
-                paging.value = true
-                scope.launch {
-                    try {
-                        state.scrollToPreviousPage(backStack, forwardStack)
-                    } finally {
-                        paging.value = false
-                    }
+    return pointerInput(pager, scope) {
+        val threshold = 48.dp.toPx()
+        var totalDrag = 0f
+        detectVerticalDragGestures(
+            onDragStart = { totalDrag = 0f },
+            onDragEnd = {
+                val drag = totalDrag
+                totalDrag = 0f
+                when {
+                    drag <= -threshold && pager.canGoDown -> scope.launch { pager.goDown() }
+                    drag >= threshold && pager.canGoUp -> scope.launch { pager.goUp() }
                 }
-            }
-        },
-        onScrollDown = {
-            if (!paging.value) {
-                paging.value = true
-                scope.launch {
-                    try {
-                        state.scrollToNextPage(backStack, forwardStack)
-                    } finally {
-                        paging.value = false
-                    }
-                }
-            }
-        },
-        modifier = modifier,
-    )
+            },
+            onDragCancel = { totalDrag = 0f },
+            onVerticalDrag = { change, dragAmount ->
+                change.consume()
+                totalDrag += dragAmount
+            },
+        )
+    }
 }
 
 @Composable
 fun EinkScrollControls(
-    state: LazyGridState,
+    pager: EinkPageNavigator,
     modifier: Modifier = Modifier,
 ) {
-    val backStack = remember(state) { mutableStateListOf<PageAnchor>() }
-    val forwardStack = remember(state) { mutableStateListOf<PageAnchor>() }
-    val paging = remember(state) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     EinkScrollControls(
-        canScrollUp = backStack.isNotEmpty() || state.canScrollBackward,
-        canScrollDown = forwardStack.isNotEmpty() || state.canScrollForward,
-        onScrollUp = {
-            if (!paging.value) {
-                paging.value = true
-                scope.launch {
-                    try {
-                        state.scrollToPreviousPage(backStack, forwardStack)
-                    } finally {
-                        paging.value = false
-                    }
-                }
-            }
-        },
-        onScrollDown = {
-            if (!paging.value) {
-                paging.value = true
-                scope.launch {
-                    try {
-                        state.scrollToNextPage(backStack, forwardStack)
-                    } finally {
-                        paging.value = false
-                    }
-                }
-            }
-        },
+        canScrollUp = pager.canGoUp,
+        canScrollDown = pager.canGoDown,
+        onScrollUp = { scope.launch { pager.goUp() } },
+        onScrollDown = { scope.launch { pager.goDown() } },
         modifier = modifier,
     )
 }

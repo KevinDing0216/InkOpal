@@ -40,6 +40,7 @@ fun ScrollbarLazyColumn(
     val density = LocalDensity.current
     val einkMode = LocalEinkMode.current
     val lockedPaging = einkMode && !reverseLayout
+    val pager = rememberEinkPageNavigator(state)
     val effectiveContentPadding = if (lockedPaging) {
         contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
     } else {
@@ -50,7 +51,9 @@ fun ScrollbarLazyColumn(
     }
     Box(modifier = modifier) {
         val columnModifier = if (lockedPaging) {
-            Modifier.fillMaxSize()
+            Modifier
+                .fillMaxSize()
+                .einkPageSwipe(pager)
         } else {
             Modifier
                 .fillMaxSize()
@@ -72,7 +75,7 @@ fun ScrollbarLazyColumn(
         )
         if (!reverseLayout) {
             EinkScrollControls(
-                state = state,
+                pager = pager,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(EinkPageControlsMargin),
@@ -98,6 +101,7 @@ fun FastScrollLazyColumn(
 ) {
     val einkMode = LocalEinkMode.current
     val lockedPaging = einkMode && !reverseLayout
+    val pager = rememberEinkPageNavigator(state)
     val effectiveContentPadding = if (lockedPaging) {
         contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
     } else {
@@ -106,7 +110,9 @@ fun FastScrollLazyColumn(
     Box(modifier = modifier) {
         if (lockedPaging) {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .einkPageSwipe(pager),
                 state = state,
                 contentPadding = effectiveContentPadding,
                 reverseLayout = reverseLayout,
@@ -135,7 +141,7 @@ fun FastScrollLazyColumn(
         }
         if (!reverseLayout) {
             EinkScrollControls(
-                state = state,
+                pager = pager,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(EinkPageControlsMargin),
