@@ -54,6 +54,7 @@ class WebDavBackupJob(private val context: Context, workerParams: WorkerParamete
 
     override suspend fun doWork(): Result {
         graph.inject(this)
+        if (!FEATURE_ENABLED) return Result.success()
 
         val isAutoBackup = inputData.getBoolean(IS_AUTO_BACKUP_KEY, true)
         if (BackupRestoreJob.isRunning(context.workManager)) {
@@ -113,15 +114,27 @@ class WebDavBackupJob(private val context: Context, workerParams: WorkerParamete
     }
 
     companion object {
+        const val FEATURE_ENABLED = false
+
+        fun cancelScheduled(context: Context) {
+            context.workManager.cancelUniqueWork(TAG_AUTO)
+            context.workManager.cancelUniqueWork(TAG_MANUAL)
+        }
+
         fun isManualJobRunning(context: Context): Boolean {
-            return context.workManager.isRunning(TAG_MANUAL)
+            return FEATURE_ENABLED && context.workManager.isRunning(TAG_MANUAL)
         }
 
         fun isRunning(context: Context): Boolean {
-            return context.workManager.isRunning(TAG_AUTO) || isManualJobRunning(context)
+            return FEATURE_ENABLED &&
+                (context.workManager.isRunning(TAG_AUTO) || isManualJobRunning(context))
         }
 
         fun setupTask(context: Context, prefInterval: Int? = null) {
+            if (!FEATURE_ENABLED) {
+                cancelScheduled(context)
+                return
+            }
             val backupPreferences = context.appGraph.backupPreferences
             val interval = prefInterval ?: backupPreferences.backupInterval.get()
             val shouldSchedule = backupPreferences.webDavAutoSync.get() &&
@@ -152,6 +165,7 @@ class WebDavBackupJob(private val context: Context, workerParams: WorkerParamete
         }
 
         fun startNow(context: Context) {
+            if (!FEATURE_ENABLED) return
             val request = OneTimeWorkRequestBuilder<WebDavBackupJob>()
                 .addTag(TAG_MANUAL)
                 .setInputData(workDataOf(IS_AUTO_BACKUP_KEY to false))

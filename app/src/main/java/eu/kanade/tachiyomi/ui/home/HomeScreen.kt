@@ -367,7 +367,7 @@ object HomeScreen : Screen() {
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .width(120.dp),
+                        .width(136.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     EinkScrollControls(

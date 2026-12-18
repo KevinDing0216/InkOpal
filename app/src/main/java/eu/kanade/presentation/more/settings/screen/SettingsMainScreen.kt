@@ -33,7 +33,6 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
-import eu.kanade.presentation.more.settings.screen.data.WebDavSettingsScreen
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
@@ -241,12 +240,6 @@ object SettingsMainScreen : Screen() {
             subtitleRes = MR.strings.pref_backup_summary,
             icon = MaterialSymbols.Rounded.Storage,
             screen = SettingsDataScreen,
-        ),
-        Item(
-            titleRes = MR.strings.webdav_backup_sync,
-            subtitleRes = MR.strings.webdav_backup_sync_summary,
-            icon = MaterialSymbols.Rounded.Sync,
-            screen = WebDavSettingsScreen(),
         ),
         Item(
             titleRes = MR.strings.pref_category_security,
