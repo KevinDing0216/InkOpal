@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -55,13 +56,16 @@ fun EinkPageControls(
     upContentDescription: String,
     downContentDescription: String,
     modifier: Modifier = Modifier,
+    controlWidth: Dp = ControlWidth,
+    controlHeight: Dp = ControlHeight,
+    alwaysVisible: Boolean = false,
 ) {
-    if (!LocalEinkMode.current || (!canGoUp && !canGoDown)) return
+    if (!LocalEinkMode.current || (!alwaysVisible && !canGoUp && !canGoDown)) return
 
     Surface(
         modifier = modifier
-            .width(ControlWidth)
-            .height(ControlHeight),
+            .width(controlWidth)
+            .height(controlHeight),
         shape = RoundedCornerShape(percent = 50),
         color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -234,16 +238,22 @@ fun Modifier.einkPageSwipe(pager: EinkPageNavigator): Modifier {
 
 @Composable
 fun EinkScrollControls(
-    pager: EinkPageNavigator,
+    pager: EinkPageNavigator?,
     modifier: Modifier = Modifier,
+    controlWidth: Dp = ControlWidth,
+    controlHeight: Dp = ControlHeight,
+    alwaysVisible: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     EinkScrollControls(
-        canScrollUp = pager.canGoUp,
-        canScrollDown = pager.canGoDown,
-        onScrollUp = { scope.launch { pager.goUp() } },
-        onScrollDown = { scope.launch { pager.goDown() } },
+        canScrollUp = pager?.canGoUp == true,
+        canScrollDown = pager?.canGoDown == true,
+        onScrollUp = { if (pager != null) scope.launch { pager.goUp() } },
+        onScrollDown = { if (pager != null) scope.launch { pager.goDown() } },
         modifier = modifier,
+        controlWidth = controlWidth,
+        controlHeight = controlHeight,
+        alwaysVisible = alwaysVisible,
     )
 }
 
@@ -254,6 +264,9 @@ private fun EinkScrollControls(
     onScrollUp: () -> Unit,
     onScrollDown: () -> Unit,
     modifier: Modifier = Modifier,
+    controlWidth: Dp = ControlWidth,
+    controlHeight: Dp = ControlHeight,
+    alwaysVisible: Boolean = false,
 ) {
     EinkPageControls(
         canGoUp = canScrollUp,
@@ -263,6 +276,9 @@ private fun EinkScrollControls(
         upContentDescription = stringResource(MR.strings.eink_control_scroll_up),
         downContentDescription = stringResource(MR.strings.eink_control_scroll_down),
         modifier = modifier,
+        controlWidth = controlWidth,
+        controlHeight = controlHeight,
+        alwaysVisible = alwaysVisible,
     )
 }
 

@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +42,18 @@ fun ScrollbarLazyColumn(
     val einkMode = LocalEinkMode.current
     val lockedPaging = einkMode && !reverseLayout
     val pager = rememberEinkPageNavigator(state)
+    val externalHost = LocalEinkPagerHost.current
+    val externalActive = LocalEinkPagerSlotActive.current
+    DisposableEffect(externalHost, externalActive, pager) {
+        if (externalHost != null && externalActive) {
+            externalHost.register(pager)
+        }
+        onDispose {
+            if (externalHost != null) {
+                externalHost.unregister(pager)
+            }
+        }
+    }
     val effectiveContentPadding = if (lockedPaging) {
         contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
     } else {
@@ -73,7 +86,7 @@ fun ScrollbarLazyColumn(
             userScrollEnabled = userScrollEnabled && !lockedPaging,
             content = content,
         )
-        if (!reverseLayout) {
+        if (!reverseLayout && externalHost == null) {
             EinkScrollControls(
                 pager = pager,
                 modifier = Modifier
@@ -102,6 +115,18 @@ fun FastScrollLazyColumn(
     val einkMode = LocalEinkMode.current
     val lockedPaging = einkMode && !reverseLayout
     val pager = rememberEinkPageNavigator(state)
+    val externalHost = LocalEinkPagerHost.current
+    val externalActive = LocalEinkPagerSlotActive.current
+    DisposableEffect(externalHost, externalActive, pager) {
+        if (externalHost != null && externalActive) {
+            externalHost.register(pager)
+        }
+        onDispose {
+            if (externalHost != null) {
+                externalHost.unregister(pager)
+            }
+        }
+    }
     val effectiveContentPadding = if (lockedPaging) {
         contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
     } else {
@@ -139,7 +164,7 @@ fun FastScrollLazyColumn(
                 )
             }
         }
-        if (!reverseLayout) {
+        if (!reverseLayout && externalHost == null) {
             EinkScrollControls(
                 pager = pager,
                 modifier = Modifier

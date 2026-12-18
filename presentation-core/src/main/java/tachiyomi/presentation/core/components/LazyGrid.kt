@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +42,18 @@ fun FastScrollLazyVerticalGrid(
     val einkMode = LocalEinkMode.current
     val lockedPaging = einkMode && !reverseLayout
     val pager = rememberEinkPageNavigator(state)
+    val externalHost = LocalEinkPagerHost.current
+    val externalActive = LocalEinkPagerSlotActive.current
+    DisposableEffect(externalHost, externalActive, pager) {
+        if (externalHost != null && externalActive) {
+            externalHost.register(pager)
+        }
+        onDispose {
+            if (externalHost != null) {
+                externalHost.unregister(pager)
+            }
+        }
+    }
     val effectiveContentPadding = if (lockedPaging) {
         contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
     } else {
@@ -86,7 +99,7 @@ fun FastScrollLazyVerticalGrid(
                 )
             }
         }
-        if (!reverseLayout) {
+        if (!reverseLayout && externalHost == null) {
             EinkScrollControls(
                 pager = pager,
                 modifier = Modifier
