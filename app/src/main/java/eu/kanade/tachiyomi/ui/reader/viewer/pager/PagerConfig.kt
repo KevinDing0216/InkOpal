@@ -1,0 +1,225 @@
+package eu.kanade.tachiyomi.ui.reader.viewer.pager
+
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+import eu.kanade.tachiyomi.ui.reader.viewer.PageAspectRatio
+import eu.kanade.tachiyomi.ui.reader.viewer.PageCropProfile
+import eu.kanade.tachiyomi.ui.reader.viewer.PageCropProfiles
+import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
+import eu.kanade.tachiyomi.ui.reader.viewer.ViewerConfig
+import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation
+import eu.kanade.tachiyomi.ui.reader.viewer.navigation.DisabledNavigation
+import eu.kanade.tachiyomi.ui.reader.viewer.navigation.EdgeNavigation
+import eu.kanade.tachiyomi.ui.reader.viewer.navigation.InkNavigation
+import eu.kanade.tachiyomi.ui.reader.viewer.navigation.KindlishNavigation
+import eu.kanade.tachiyomi.ui.reader.viewer.navigation.LNavigation
+import eu.kanade.tachiyomi.ui.reader.viewer.navigation.RightAndLeftNavigation
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+
+/**
+ * Configuration used by pager viewers.
+ */
+class PagerConfig(
+    private val viewer: PagerViewer,
+    scope: CoroutineScope,
+    private val readerPreferences: ReaderPreferences,
+) : ViewerConfig(readerPreferences, scope) {
+
+    var theme = readerPreferences.readerTheme.get()
+        private set
+
+    var automaticBackground = false
+        private set
+
+    var dualPageSplitChangedListener: ((Boolean) -> Unit)? = null
+
+    var imageScaleType = 1
+        private set
+
+    var imageZoomType = ReaderPageImageView.ZoomStartPosition.LEFT
+        private set
+
+    var imageCropBorders = false
+        private set
+
+    var pageCropProfiles: Map<PageAspectRatio, PageCropProfile> = emptyMap()
+        private set
+
+    val landscapeZoomPreview: Boolean
+        get() = readerPreferences.navigateToPan.get()
+
+    val landscapeZoomPreviewDurationMillis: Long
+        get() = readerPreferences.landscapeZoomPreviewDurationMillis.get()
+            .coerceIn(
+                ReaderPreferences.LANDSCAPE_ZOOM_PREVIEW_DURATION_MIN_MILLIS,
+                ReaderPreferences.LANDSCAPE_ZOOM_PREVIEW_DURATION_MAX_MILLIS,
+            )
+            .toLong()
+
+    var navigatePageSegments = false
+        private set
+
+    var navigatePageSegmentsBackward = false
+        private set
+
+    var navigatePageSegmentsSmoothly = false
+        private set
+
+    var landscapeZoom = false
+        private set
+
+    var pagerHorizontalPadding = ReaderPreferences.PAGER_PADDING_MIN
+        private set
+
+    var pagerVerticalPadding = ReaderPreferences.PAGER_PADDING_MIN
+        private set
+
+    private var disablePagerSwipe = readerPreferences.disablePagerSwipe.get()
+
+    init {
+        readerPreferences.readerTheme
+            .register(
+                {
+                    theme = it
+                    automaticBackground = it == 3
+                },
+                { imagePropertyChangedListener?.invoke() },
+            )
+
+        readerPreferences.imageScaleType
+            .register({ imageScaleType = it }, { imagePropertyChangedListener?.invoke() })
+
+        readerPreferences.zoomStart
+            .register({ zoomTypeFromPreference(it) }, { imagePropertyChangedListener?.invoke() })
+
+        readerPreferences.cropBorders
+            .register(
+                { imageCropBorders = it },
+                {
+                    viewer.onCropBordersChanged(it)
+                    imagePropertyChangedListener?.invoke()
+                },
+            )
+
+        readerPreferences.pageCropProfiles
+            .register(
+                { pageCropProfiles = PageCropProfiles.parse(it) },
+                { viewer.onPageCropProfilesChanged() },
+            )
+
+        readerPreferences.navigateToPan
+            .register({}, { imagePropertyChangedListener?.invoke() })
+
+        readerPreferences.navigatePageSegments
+            .register({ navigatePageSegments = it })
+
+        readerPreferences.navigatePageSegmentsBackward
+            .register({ navigatePageSegmentsBackward = it })
+
+        readerPreferences.navigatePageSegmentsSmoothly
+            .register({ navigatePageSegmentsSmoothly = it })
+
+        readerPreferences.landscapeZoom
+            .register({ landscapeZoom = it }, { imagePropertyChangedListener?.invoke() })
+
+        readerPreferences.disablePagerSwipe
+            .register({ disablePagerSwipe = it }, { updatePagerSwipeEnabled() })
+
+        readerPreferences.pagerHorizontalPadding
+            .register({ pagerHorizontalPadding = it }, { imagePropertyChangedListener?.invoke() })
+
+        readerPreferences.pagerVerticalPadding
+            .register({ pagerVerticalPadding = it }, { imagePropertyChangedListener?.invoke() })
+
+        readerPreferences.navigationModePager
+            .register({ navigationMode = it }, { updateNavigation(navigationMode) })
+
+        readerPreferences.pagerNavInverted
+            .register({ tappingInverted = it }, { navigator.invertMode = it })
+        readerPreferences.pagerNavInverted.changes()
+            .drop(1)
+            .onEach { navigationModeChangedListener?.invoke() }
+            .launchIn(scope)
+
+        readerPreferences.dualPageSplitPaged
+            .register(
+                { dualPageSplit = it },
+                {
+                    imagePropertyChangedListener?.invoke()
+                    dualPageSplitChangedListener?.invoke(it)
+                },
+            )
+
+        readerPreferences.dualPageInvertPaged
+            .register({ dualPageInvert = it }, { imagePropertyChangedListener?.invoke() })
+
+        readerPreferences.dualPageRotateToFit
+            .register(
+                { dualPageRotateToFit = it },
+                { imagePropertyChangedListener?.invoke() },
+            )
+
+        readerPreferences.dualPageRotateToFitInvert
+            .register(
+                { dualPageRotateToFitInvert = it },
+                { imagePropertyChangedListener?.invoke() },
+            )
+
+        einkModeChangedListener = {
+            updatePagerSwipeEnabled()
+            updateNavigation(navigationMode)
+            imagePropertyChangedListener?.invoke()
+        }
+        updatePagerSwipeEnabled()
+    }
+
+    private fun updatePagerSwipeEnabled() {
+        viewer.pager.isSwipeEnabled = !disablePagerSwipe && !einkMode
+    }
+
+    private fun zoomTypeFromPreference(value: Int) {
+        imageZoomType = when (value) {
+            // Auto
+            1 -> when (viewer) {
+                is L2RPagerViewer -> ReaderPageImageView.ZoomStartPosition.LEFT
+                is R2LPagerViewer -> ReaderPageImageView.ZoomStartPosition.RIGHT
+                else -> ReaderPageImageView.ZoomStartPosition.CENTER
+            }
+            // Left
+            2 -> ReaderPageImageView.ZoomStartPosition.LEFT
+            // Right
+            3 -> ReaderPageImageView.ZoomStartPosition.RIGHT
+            // Center
+            else -> ReaderPageImageView.ZoomStartPosition.CENTER
+        }
+    }
+
+    override var navigator: ViewerNavigation = defaultNavigation()
+        set(value) {
+            field = value.also { it.invertMode = this.tappingInverted }
+        }
+
+    override fun defaultNavigation(): ViewerNavigation {
+        return when {
+            einkMode -> InkNavigation()
+            viewer is VerticalPagerViewer -> LNavigation()
+            else -> RightAndLeftNavigation()
+        }
+    }
+
+    override fun updateNavigation(navigationMode: Int) {
+        navigator = when (navigationMode) {
+            0 -> defaultNavigation()
+            1 -> LNavigation()
+            2 -> KindlishNavigation()
+            3 -> EdgeNavigation()
+            4 -> RightAndLeftNavigation()
+            5 -> DisabledNavigation()
+            ReaderPreferences.NAVIGATION_MODE_INK -> InkNavigation()
+            else -> defaultNavigation()
+        }
+        navigationModeChangedListener?.invoke()
+    }
+}

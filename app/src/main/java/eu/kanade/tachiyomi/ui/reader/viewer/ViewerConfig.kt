@@ -1,0 +1,147 @@
+package eu.kanade.tachiyomi.ui.reader.viewer
+
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+import eu.kanade.tachiyomi.util.system.SmartOsPageTurnEffect
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import tachiyomi.core.common.preference.Preference
+
+/**
+ * Common configuration for all viewers.
+ */
+abstract class ViewerConfig(readerPreferences: ReaderPreferences, private val scope: CoroutineScope) {
+
+    var imagePropertyChangedListener: (() -> Unit)? = null
+
+    var textEnhancementChangedListener: ((Int) -> Unit)? = null
+
+    var navigationModeChangedListener: (() -> Unit)? = null
+
+    var einkModeChangedListener: (() -> Unit)? = null
+
+    var tappingInverted = ReaderPreferences.TappingInvertMode.NONE
+    var longTapEnabled = true
+
+    var einkMode = readerPreferences.einkMode.get()
+        private set
+
+    private var pageTransitions = readerPreferences.pageTransitions.get()
+
+    var usePageTransitions = pageTransitions && !einkMode
+        private set
+    var waterRipplePageTransitions = false
+        private set
+    var waterRippleSpeed = ReaderPreferences.WaterRippleSpeed.STANDARD
+        private set
+    val useSmartOsWaterRipple: Boolean
+        get() = (einkMode || usePageTransitions) && waterRipplePageTransitions &&
+            SmartOsPageTurnEffect.isSupported
+    var doubleTapAnimDuration = 500
+    var volumeKeysEnabled = false
+    var volumeKeysInverted = false
+    var alwaysShowChapterTransition = true
+    var navigationMode = 0
+        protected set
+
+    var forceNavigationOverlay = false
+
+    var textEnhancement = if (readerPreferences.preprocessingEnabled.get()) {
+        readerPreferences.textEnhancement.get()
+    } else {
+        0
+    }
+        private set
+
+    var navigationOverlayOnStart = false
+
+    var dualPageSplit = false
+        protected set
+
+    var dualPageInvert = false
+        protected set
+
+    var dualPageRotateToFit = false
+        protected set
+
+    var dualPageRotateToFitInvert = false
+        protected set
+
+    abstract var navigator: ViewerNavigation
+        protected set
+
+    init {
+        readerPreferences.readWithLongTap
+            .register({ longTapEnabled = it })
+
+        readerPreferences.einkMode
+            .register(
+                { einkMode = it },
+                {
+                    usePageTransitions = pageTransitions && !einkMode
+                    einkModeChangedListener?.invoke()
+                },
+            )
+
+        readerPreferences.pageTransitions
+            .register(
+                { pageTransitions = it },
+                { usePageTransitions = pageTransitions && !einkMode },
+            )
+
+        readerPreferences.waterRipplePageTransitions
+            .register({ waterRipplePageTransitions = it })
+
+        readerPreferences.waterRippleSpeed
+            .register({ waterRippleSpeed = it })
+
+        readerPreferences.doubleTapAnimSpeed
+            .register({ doubleTapAnimDuration = it })
+
+        readerPreferences.readWithVolumeKeys
+            .register({ volumeKeysEnabled = it })
+
+        readerPreferences.readWithVolumeKeysInverted
+            .register({ volumeKeysInverted = it })
+
+        readerPreferences.alwaysShowChapterTransition
+            .register({ alwaysShowChapterTransition = it })
+
+        combine(
+            readerPreferences.preprocessingEnabled.changes(),
+            readerPreferences.textEnhancement.changes(),
+        ) { enabled, strength -> if (enabled) strength else 0 }
+            .distinctUntilChanged()
+            .onEach { value ->
+                if (textEnhancement == value) return@onEach
+                textEnhancement = value
+                textEnhancementChangedListener?.invoke(value)
+            }
+            .launchIn(scope)
+
+        forceNavigationOverlay = !einkMode && readerPreferences.showNavigationOverlayNewUser.get()
+        if (forceNavigationOverlay) {
+            readerPreferences.showNavigationOverlayNewUser.set(false)
+        }
+
+        readerPreferences.showNavigationOverlayOnStart
+            .register({ navigationOverlayOnStart = it })
+    }
+
+    protected abstract fun defaultNavigation(): ViewerNavigation
+
+    abstract fun updateNavigation(navigationMode: Int)
+
+    fun <T> Preference<T>.register(
+        valueAssignment: (T) -> Unit,
+        onChanged: (T) -> Unit = {},
+    ) {
+        changes()
+            .onEach { valueAssignment(it) }
+            .distinctUntilChanged()
+            .onEach { onChanged(it) }
+            .launchIn(scope)
+    }
+}
