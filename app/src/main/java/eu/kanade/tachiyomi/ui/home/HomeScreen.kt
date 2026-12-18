@@ -136,10 +136,13 @@ object HomeScreen : Screen() {
                 }
 
                 val renderTab: @Composable (cafe.adriel.voyager.navigator.tab.Tab) -> Unit = { tab ->
-                    if (einkMode && !tabletUi && tab == LibraryTab) {
+                    if (einkMode && !tabletUi) {
                         CompositionLocalProvider(
                             LocalEinkPagerHost provides einkPagerHost,
-                            LocalEinkPagerSlotActive provides false,
+                            // LibraryPager activates only the current category page itself; all
+                            // other home tabs own a single primary list (TabbedScreen narrows
+                            // its inner pager pages down to the current one).
+                            LocalEinkPagerSlotActive provides (tab != LibraryTab),
                         ) {
                             tabNavigator.saveableState(key = "currentTab", tab) {
                                 tab.Content()
