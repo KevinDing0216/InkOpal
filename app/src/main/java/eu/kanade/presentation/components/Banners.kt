@@ -1,6 +1,8 @@
 package eu.kanade.presentation.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
@@ -33,6 +35,7 @@ import androidx.compose.ui.util.fastMaxBy
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.LocalEinkMode
 
 val DownloadedOnlyBannerBackgroundColor
     @Composable get() = MaterialTheme.colorScheme.tertiary
@@ -65,6 +68,7 @@ fun AppStateBanners(
     indexing: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val einkMode = LocalEinkMode.current
     val density = LocalDensity.current
     val mainInsets = WindowInsets.statusBars
     val mainInsetsTop = mainInsets.getTop(density)
@@ -72,8 +76,8 @@ fun AppStateBanners(
         val indexingPlaceable = subcompose(0) {
             AnimatedVisibility(
                 visible = indexing,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
+                enter = if (einkMode) EnterTransition.None else expandVertically(),
+                exit = if (einkMode) ExitTransition.None else shrinkVertically(),
             ) {
                 IndexingDownloadBanner(
                     modifier = Modifier.windowInsetsPadding(mainInsets),
@@ -85,8 +89,8 @@ fun AppStateBanners(
         val downloadedOnlyPlaceable = subcompose(1) {
             AnimatedVisibility(
                 visible = downloadedOnlyMode,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
+                enter = if (einkMode) EnterTransition.None else expandVertically(),
+                exit = if (einkMode) ExitTransition.None else shrinkVertically(),
             ) {
                 val top = (mainInsetsTop - indexingHeight).coerceAtLeast(0)
                 DownloadedOnlyModeBanner(
@@ -99,8 +103,8 @@ fun AppStateBanners(
         val incognitoPlaceable = subcompose(2) {
             AnimatedVisibility(
                 visible = incognitoMode,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
+                enter = if (einkMode) EnterTransition.None else expandVertically(),
+                exit = if (einkMode) ExitTransition.None else shrinkVertically(),
             ) {
                 val top = (mainInsetsTop - indexingHeight - downloadedOnlyHeight).coerceAtLeast(0)
                 IncognitoModeBanner(

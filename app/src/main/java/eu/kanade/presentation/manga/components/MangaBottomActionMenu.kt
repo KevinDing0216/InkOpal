@@ -1,6 +1,8 @@
 package eu.kanade.presentation.manga.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -64,6 +66,7 @@ import mihon.icons.materialsymbols.rounded.RemoveDone
 import mihon.icons.materialsymbols.rounded.SwapCalls
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.LocalEinkMode
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -78,10 +81,19 @@ fun MangaBottomActionMenu(
     onDownloadClicked: (() -> Unit)? = null,
     onDeleteClicked: (() -> Unit)? = null,
 ) {
+    val einkMode = LocalEinkMode.current
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(expandFrom = Alignment.Bottom),
-        exit = shrinkVertically(shrinkTowards = Alignment.Bottom),
+        enter = if (einkMode) {
+            EnterTransition.None
+        } else {
+            expandVertically(expandFrom = Alignment.Bottom)
+        },
+        exit = if (einkMode) {
+            ExitTransition.None
+        } else {
+            shrinkVertically(shrinkTowards = Alignment.Bottom)
+        },
     ) {
         val scope = rememberCoroutineScope()
         Surface(
@@ -187,6 +199,7 @@ private fun RowScope.Button(
     onClick: () -> Unit,
     content: (@Composable () -> Unit)? = null,
 ) {
+    val einkMode = LocalEinkMode.current
     val animatedWeight by animateFloatAsState(
         targetValue = if (toConfirm) 2f else 1f,
         label = "weight",
@@ -197,7 +210,7 @@ private fun RowScope.Button(
             .weight(animatedWeight)
             .combinedClickable(
                 interactionSource = null,
-                indication = ripple(bounded = false),
+                indication = if (einkMode) null else ripple(bounded = false),
                 onLongClick = onLongClick,
                 onClick = onClick,
             ),
@@ -213,8 +226,16 @@ private fun RowScope.Button(
             )
             AnimatedVisibility(
                 visible = toConfirm,
-                enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-                exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
+                enter = if (einkMode) {
+                    EnterTransition.None
+                } else {
+                    expandVertically(expandFrom = Alignment.Top) + fadeIn()
+                },
+                exit = if (einkMode) {
+                    ExitTransition.None
+                } else {
+                    shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut()
+                },
             ) {
                 Text(
                     text = title,
@@ -239,10 +260,19 @@ fun LibraryBottomActionMenu(
     onMigrateClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val einkMode = LocalEinkMode.current
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(animationSpec = tween(delayMillis = 300)),
-        exit = shrinkVertically(animationSpec = tween()),
+        enter = if (einkMode) {
+            EnterTransition.None
+        } else {
+            expandVertically(animationSpec = tween(delayMillis = 300))
+        },
+        exit = if (einkMode) {
+            ExitTransition.None
+        } else {
+            shrinkVertically(animationSpec = tween())
+        },
     ) {
         val scope = rememberCoroutineScope()
         Surface(

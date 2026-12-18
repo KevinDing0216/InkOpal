@@ -2,6 +2,8 @@ package eu.kanade.presentation.track
 
 import android.content.ClipData
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -83,6 +85,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.LocalEinkMode
 import tachiyomi.presentation.core.util.plus
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 import tachiyomi.presentation.core.util.secondaryItemAlpha
@@ -98,6 +101,7 @@ fun TrackerSearch(
     onDismissRequest: () -> Unit,
     supportsPrivateTracking: Boolean,
 ) {
+    val einkMode = LocalEinkMode.current
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
     val dispatchQueryAndClearFocus: () -> Unit = {
@@ -166,8 +170,16 @@ fun TrackerSearch(
         bottomBar = {
             AnimatedVisibility(
                 visible = selected != null,
-                enter = fadeIn() + slideInVertically { it / 2 },
-                exit = slideOutVertically { it / 2 } + fadeOut(),
+                enter = if (einkMode) {
+                    EnterTransition.None
+                } else {
+                    fadeIn() + slideInVertically { it / 2 }
+                },
+                exit = if (einkMode) {
+                    ExitTransition.None
+                } else {
+                    slideOutVertically { it / 2 } + fadeOut()
+                },
             ) {
                 Row(
                     modifier = Modifier
