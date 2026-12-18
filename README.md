@@ -8,7 +8,7 @@
 为墨水屏优化的 Android 漫画阅读器（基于 Mihon / Shihon），改了一下交互。
 </div>
 
-InkLeaf（墨页）基于 [Mihon](https://github.com/mihonapp/mihon) / [Shihon](https://github.com/conezcc/Shihon) 修改，针对掌阅等墨水屏设备重新设计了阅读、书架、目录与设置体验。界面支持简体中文、繁體中文、English、日本語。
+InkLeaf（墨页）基于 [Mihon](https://github.com/mihonapp/mihon) / [Shihon](https://github.com/conezcc/Shihon) 修改，针对掌阅等墨水屏设备重新设计了阅读、书架、目录与设置体验。和DeepSeek汗畅淋漓聊天了一晚上，得出的结果就是优化了一些交互，就是可以用实体翻页键实现翻页等一系列操作，滑动终于没有拖影了。如果有问题，都怪大肥鱼。
 
 ## 下载与安装
 
