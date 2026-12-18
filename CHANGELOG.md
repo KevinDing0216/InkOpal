@@ -1,4 +1,11 @@
-# InkLeaf / 墨页更新记录
+# InkOpal / 墨珀更新记录
+
+## 1.0.15 — 2026-12-19（versionCode 17）
+
+- 更名为 **墨珀 / InkOpal**，避免“墨页 / InkLeaf”重名：应用名中文“墨珀”、繁體“墨珀”、日本語“インコパール”，包名改为 `app.inkopal.reader`（调试版 `app.inkopal.reader.dev`），APK 文件名改为 `InkOpal-v1.0.15-...`；签名密钥沿用同一把本地 key，GitHub Actions Secrets 改名为 `INKOPAL_*`。
+- 修复书架分页距离与完整行数不一致：判断底部半截行时改用真实可视高度 `viewportSize.height`，不再用会扣掉底部 64dp 余量的 `viewportEndOffset`，避免把最后一行完整封面误判为半截行而少翻一行。
+- 模拟器实测（150 本书库）：4 列时首屏 5 行，下翻从 `Sample Manga 30…` 到 `Sample Manga 10…` 每次稳定 5 行起点对齐；切到 5 列后首屏 6 行，第一次下翻即移动 6 行到 `Extra Manga 99…`，连续下翻与上翻恢复都保持同样行数。
+- 保留 1.0.13 的布局签名历史失效修复、1.0.14 的精简三语 README（含作者原话）。
 
 ## 1.0.14 — 2026-12-19（versionCode 16）
 
@@ -12,9 +19,9 @@
 
 ## 1.0.12 — 2026-12-19（versionCode 14）
 
-- 独立品牌 **墨页 / InkLeaf**：应用名改为 InkLeaf（中文“墨页”、繁體“墨頁”、日本語“インクリーフ”），applicationId 改为 `app.inkleaf.reader`（调试版 `app.inkleaf.reader.dev`），发布 APK 文件名为 `InkLeaf-v1.0.12-...`。
-- 全新的“墨页与新叶”自有图标：重绘主题色深墨绿背景、暖白书页与薄荷新叶的自适应启动图标、单色主题图标、启动页和通知/关于页矢量标识，不再引用 Mihon 图标资源。
-- GitHub 发布整理：更新中文/英文/日文 README、隐私说明、发布说明、Issue 模板和 Actions 工作流名称；发布签名环境变量优先使用 `INKLEAF_*`（兼容旧 `SHIHON_*`）；Release 工作流使用 `INKLEAF_SIGNING_KEY` 等 Secrets，仍先生成草稿 Release。新增 InkLeaf 自有 SVG 资产。
+- 独立品牌 **墨珀 / InkOpal**：应用名改为 InkOpal（中文“墨珀”、繁體“墨珀”、日本語“インコパール”），applicationId 改为 `app.inkopal.reader`（调试版 `app.inkopal.reader.dev`），发布 APK 文件名为 `InkOpal-v1.0.12-...`。
+- 全新的“墨珀与新叶”自有图标：重绘主题色深墨绿背景、暖白书页与薄荷新叶的自适应启动图标、单色主题图标、启动页和通知/关于页矢量标识，不再引用 Mihon 图标资源。
+- GitHub 发布整理：更新中文/英文/日文 README、隐私说明、发布说明、Issue 模板和 Actions 工作流名称；发布签名环境变量优先使用 `INKOPAL_*`（兼容旧 `SHIHON_*`）；Release 工作流使用 `INKOPAL_SIGNING_KEY` 等 Secrets，仍先生成草稿 Release。新增 InkOpal 自有 SVG 资产。
 - 保留此前全部功能：墨水屏阅读、固定分页、底栏 16dp 右边距胶囊、章节目录分页、音量键全局翻页、点按区提示开关修复、插件信任滚动锚点、本地备份；标准 WebDAV 入口仍暂时隐藏。
 
 ## 1.0.11 — 2026-12-18（versionCode 13）

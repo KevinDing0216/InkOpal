@@ -1,19 +1,19 @@
 <div align="center">
-<img src=".github/assets/inkleaf.svg" alt="InkLeaf" width="90" />
+<img src=".github/assets/inkopal.svg" alt="InkOpal" width="90" />
 
-# InkLeaf
+# InkOpal
 
 [简体中文](README.md) · **English** · [日本語](README.ja.md)
 
 An Android manga reader tuned for E-Ink devices.
 </div>
 
-InkLeaf is an unofficial fork based on [Mihon](https://github.com/mihonapp/mihon) and [Shihon](https://github.com/conezcc/Shihon).
+InkOpal is an unofficial fork based on [Mihon](https://github.com/mihonapp/mihon) and [Shihon](https://github.com/conezcc/Shihon).
 
 ## Download
 
-- Get `InkLeaf-v1.0.14-arm64-v8a-release.apk` from **Releases** (Android 8.0+, arm64-v8a) and verify it with `SHA256SUMS.txt`.
-- Application IDs: `app.inkleaf.reader` (debug: `app.inkleaf.reader.dev`). Export a backup before moving from older packages.
+- Get `InkOpal-v1.0.15-arm64-v8a-release.apk` from **Releases** (Android 8.0+, arm64-v8a) and verify it with `SHA256SUMS.txt`.
+- Application IDs: `app.inkopal.reader` (debug: `app.inkopal.reader.dev`). Export a backup before moving from older packages.
 - Details: [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
 
 ## Short feature list

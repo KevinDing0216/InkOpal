@@ -30,10 +30,10 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "app.inkleaf.reader"
+        applicationId = "app.inkopal.reader"
 
-        versionCode = 16
-        versionName = "1.0.14"
+        versionCode = 17
+        versionName = "1.0.15"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
@@ -44,16 +44,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    val releaseStore = System.getenv("INKLEAF_KEYSTORE_PATH") ?: System.getenv("SHIHON_KEYSTORE_PATH")
+    val releaseStore = System.getenv("INKOPAL_KEYSTORE_PATH") ?: System.getenv("SHIHON_KEYSTORE_PATH")
     val releaseSigning = if (!releaseStore.isNullOrBlank()) {
         signingConfigs.create("release") {
             storeFile = file(releaseStore)
             storePassword = requireNotNull(
-                System.getenv("INKLEAF_STORE_PASSWORD") ?: System.getenv("SHIHON_STORE_PASSWORD"),
+                System.getenv("INKOPAL_STORE_PASSWORD") ?: System.getenv("SHIHON_STORE_PASSWORD"),
             )
-            keyAlias = requireNotNull(System.getenv("INKLEAF_KEY_ALIAS") ?: System.getenv("SHIHON_KEY_ALIAS"))
+            keyAlias = requireNotNull(System.getenv("INKOPAL_KEY_ALIAS") ?: System.getenv("SHIHON_KEY_ALIAS"))
             keyPassword = requireNotNull(
-                System.getenv("INKLEAF_KEY_PASSWORD") ?: System.getenv("SHIHON_KEY_PASSWORD"),
+                System.getenv("INKOPAL_KEY_PASSWORD") ?: System.getenv("SHIHON_KEY_PASSWORD"),
             )
         }
     } else if (keystorePropertiesFile.exists()) {
@@ -341,7 +341,7 @@ androidComponents {
             val abi = output.filters.singleOrNull()?.identifier ?: "universal"
             output.outputFileName.set(
                 output.versionName.map { versionName ->
-                    "InkLeaf-v$versionName-$abi-${variant.name}.apk"
+                    "InkOpal-v$versionName-$abi-${variant.name}.apk"
                 },
             )
         }

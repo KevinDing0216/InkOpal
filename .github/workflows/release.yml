@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   release:
-    name: Sign InkLeaf and prepare release
+    name: Sign InkOpal and prepare release
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -51,18 +51,18 @@ jobs:
           ./gradlew spotlessCheck testDebugUnitTest verifySqlDelightMigration
       - name: Decode release signing key
         env:
-          SIGNING_KEY: ${{ secrets.INKLEAF_SIGNING_KEY }}
+          SIGNING_KEY: ${{ secrets.INKOPAL_SIGNING_KEY }}
         run: |
-          test -n "$SIGNING_KEY" || { echo 'INKLEAF_SIGNING_KEY is required'; exit 1; }
+          test -n "$SIGNING_KEY" || { echo 'INKOPAL_SIGNING_KEY is required'; exit 1; }
           umask 077
-          printf '%s' "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/inkleaf-release.jks"
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/inkopal-release.jks"
       - name: Build signed release
         run: ./gradlew assembleRelease
         env:
-          INKLEAF_KEYSTORE_PATH: ${{ runner.temp }}/inkleaf-release.jks
-          INKLEAF_STORE_PASSWORD: ${{ secrets.INKLEAF_STORE_PASSWORD }}
-          INKLEAF_KEY_ALIAS: ${{ secrets.INKLEAF_KEY_ALIAS }}
-          INKLEAF_KEY_PASSWORD: ${{ secrets.INKLEAF_KEY_PASSWORD }}
+          INKOPAL_KEYSTORE_PATH: ${{ runner.temp }}/inkopal-release.jks
+          INKOPAL_STORE_PASSWORD: ${{ secrets.INKOPAL_STORE_PASSWORD }}
+          INKOPAL_KEY_ALIAS: ${{ secrets.INKOPAL_KEY_ALIAS }}
+          INKOPAL_KEY_PASSWORD: ${{ secrets.INKOPAL_KEY_PASSWORD }}
       - name: Verify signature and generate checksums
         run: |
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/*.apk
@@ -73,7 +73,7 @@ jobs:
       - name: Upload signed APK and checksums
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: InkLeaf-${{ github.ref_name }}
+          name: InkOpal-${{ github.ref_name }}
           path: dist/
           if-no-files-found: error
       - name: Upload R8 mapping
@@ -89,9 +89,9 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' > "$RUNNER_TEMP/release-state" 2>/dev/null; then
             test "$(cat "$RUNNER_TEMP/release-state")" = true || { echo 'Refusing to overwrite a published release'; exit 1; }
           else
-            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "InkLeaf $GITHUB_REF_NAME · 墨页" --notes-file docs/RELEASE_NOTES.md
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "InkOpal $GITHUB_REF_NAME · 墨珀" --notes-file docs/RELEASE_NOTES.md
           fi
           gh release upload "$GITHUB_REF_NAME" dist/* --clobber
       - name: Remove signing key
         if: always()
-        run: rm -f "$RUNNER_TEMP/inkleaf-release.jks"
+        run: rm -f "$RUNNER_TEMP/inkopal-release.jks"

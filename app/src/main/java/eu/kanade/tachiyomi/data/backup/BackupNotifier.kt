@@ -29,7 +29,7 @@ class BackupNotifier(
         Notifications.CHANNEL_BACKUP_RESTORE_PROGRESS,
     ) {
         setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
-        setSmallIcon(R.drawable.ic_inkleaf_mark)
+        setSmallIcon(R.drawable.ic_inkopal_mark)
         setAutoCancel(false)
         setOngoing(true)
         setOnlyAlertOnce(true)
@@ -39,7 +39,7 @@ class BackupNotifier(
         Notifications.CHANNEL_BACKUP_RESTORE_COMPLETE,
     ) {
         setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
-        setSmallIcon(R.drawable.ic_inkleaf_mark)
+        setSmallIcon(R.drawable.ic_inkopal_mark)
         setAutoCancel(false)
     }
 

@@ -368,15 +368,14 @@ private fun LazyGridState.currentPageAnchor() = PageAnchor(firstVisibleItemIndex
 
 private fun LazyListState.pageScrollDistance(): Float {
     val info = layoutInfo
-    val visibleHeight = info.viewportEndOffset - info.viewportStartOffset
-    return (if (visibleHeight > 0) visibleHeight else info.viewportSize.height).toFloat()
+    return info.viewportSize.height.toFloat()
 }
 
 private fun LazyListState.nextPageStartIndex(): Int? {
     val info = layoutInfo
     val visible = info.visibleItemsInfo
     if (visible.isEmpty()) return null
-    visible.firstOrNull { it.offset + it.size > info.viewportEndOffset }?.let { return it.index }
+    visible.firstOrNull { it.offset + it.size > info.viewportSize.height }?.let { return it.index }
     val last = visible.last()
     return if (last.index < info.totalItemsCount - 1) last.index + 1 else null
 }
@@ -428,15 +427,14 @@ private suspend fun LazyListState.scrollToNextPage(
 
 private fun LazyGridState.pageScrollDistance(): Float {
     val info = layoutInfo
-    val visibleHeight = info.viewportEndOffset - info.viewportStartOffset
-    return (if (visibleHeight > 0) visibleHeight else info.viewportSize.height).toFloat()
+    return info.viewportSize.height.toFloat()
 }
 
 private fun LazyGridState.nextPageStartIndex(): Int? {
     val info = layoutInfo
     val visible = info.visibleItemsInfo
     if (visible.isEmpty()) return null
-    val partial = visible.firstOrNull { it.offset.y + it.size.height > info.viewportEndOffset }
+    val partial = visible.firstOrNull { it.offset.y + it.size.height > info.viewportSize.height }
     if (partial != null) {
         val rowTop = partial.offset.y
         return visible.filter { it.offset.y == rowTop }.minOf { it.index }

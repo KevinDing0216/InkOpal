@@ -4,7 +4,7 @@
     android:height="108dp"
     android:viewportWidth="432"
     android:viewportHeight="432">
-    <!-- InkLeaf: an open book with a fresh leaf sprouting from its spine. -->
+    <!-- InkOpal: an open book with a fresh leaf sprouting from its spine. -->
     <path
         android:fillColor="#F7F3E8"
         android:pathData="M208,184 C178,158 146,152 104,160 L104,298 C146,290 178,296 208,322 Z" />

@@ -1,5 +1,5 @@
 name: 🐞 Issue report
-description: Report an issue in InkLeaf
+description: Report an issue in InkOpal
 labels: [bug]
 body:
   - type: textarea
@@ -49,8 +49,8 @@ body:
   - type: input
     id: shihon-version
     attributes:
-      label: InkLeaf version
-      description: You can find your InkLeaf version in **More → About**.
+      label: InkOpal version
+      description: You can find your InkOpal version in **More → About**.
       placeholder: |
         Example: "0.1"
     validations:
@@ -95,9 +95,9 @@ body:
           required: true
         - label: I have gone through the [FAQ](https://mihon.app/docs/faq/general) and [troubleshooting guide](https://mihon.app/docs/guides/troubleshooting/).
           required: true
-        - label: I have updated the app to version the **[latest InkLeaf release](/releases/latest)**.
+        - label: I have updated the app to version the **[latest InkOpal release](/releases/latest)**.
           required: true
         - label: I have filled out all of the requested information in this form, including specific version numbers.
           required: true
-        - label: I understand that **InkLeaf does not have or fix any extensions**, and I **will not receive help** for any issues related to sources or extensions.
+        - label: I understand that **InkOpal does not have or fix any extensions**, and I **will not receive help** for any issues related to sources or extensions.
           required: true

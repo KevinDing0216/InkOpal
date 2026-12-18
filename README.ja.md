@@ -1,19 +1,19 @@
 <div align="center">
-<img src=".github/assets/inkleaf.svg" alt="InkLeaf" width="90" />
+<img src=".github/assets/inkopal.svg" alt="InkOpal" width="90" />
 
-# InkLeaf（インクリーフ）
+# InkOpal（インコパール）
 
 [简体中文](README.md) · [English](README.en.md) · **日本語**
 
 電子ペーパー端末向けに調整した Android マンガリーダーです。
 </div>
 
-InkLeaf は [Mihon](https://github.com/mihonapp/mihon) と [Shihon](https://github.com/conezcc/Shihon) をベースにした非公式の改造版です。
+InkOpal は [Mihon](https://github.com/mihonapp/mihon) と [Shihon](https://github.com/conezcc/Shihon) をベースにした非公式の改造版です。
 
 ## ダウンロード
 
-- **Releases** から `InkLeaf-v1.0.14-arm64-v8a-release.apk`（Android 8.0 以上、arm64-v8a）を取得し、`SHA256SUMS.txt` で確認してください。
-- アプリ ID は `app.inkleaf.reader`（デバッグ版は `app.inkleaf.reader.dev`）。旧パッケージからの移行前にバックアップを書き出してください。
+- **Releases** から `InkOpal-v1.0.15-arm64-v8a-release.apk`（Android 8.0 以上、arm64-v8a）を取得し、`SHA256SUMS.txt` で確認してください。
+- アプリ ID は `app.inkopal.reader`（デバッグ版は `app.inkopal.reader.dev`）。旧パッケージからの移行前にバックアップを書き出してください。
 - 詳細は [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) をご覧ください。
 
 ## 主な変更
