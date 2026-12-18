@@ -137,7 +137,7 @@ private class LazyListPageNavigator(private val state: LazyListState) : EinkPage
         get() = backStack.isNotEmpty() || state.canScrollBackward
 
     override val canGoDown: Boolean
-        get() = forwardStack.isNotEmpty() || state.canScrollForward
+        get() = forwardStack.isNotEmpty() || state.hasNextPage()
 
     override suspend fun goUp() {
         if (paging.value) return
@@ -169,7 +169,7 @@ private class LazyGridPageNavigator(private val state: LazyGridState) : EinkPage
         get() = backStack.isNotEmpty() || state.canScrollBackward
 
     override val canGoDown: Boolean
-        get() = forwardStack.isNotEmpty() || state.canScrollForward
+        get() = forwardStack.isNotEmpty() || state.hasNextPage()
 
     override suspend fun goUp() {
         if (paging.value) return
@@ -278,6 +278,19 @@ private fun LazyListState.pageScrollDistance(): Float {
     return (if (visibleHeight > 0) visibleHeight else info.viewportSize.height).toFloat()
 }
 
+private fun LazyListState.nextPageStartIndex(): Int? {
+    val info = layoutInfo
+    val visible = info.visibleItemsInfo
+    if (visible.isEmpty()) return null
+    visible.firstOrNull { it.offset + it.size > info.viewportEndOffset }?.let { return it.index }
+    val last = visible.last()
+    return if (last.index < info.totalItemsCount - 1) last.index + 1 else null
+}
+
+private fun LazyListState.hasNextPage(): Boolean {
+    return canScrollForward && nextPageStartIndex() != null
+}
+
 private suspend fun LazyListState.scrollToPreviousPage(
     backStack: SnapshotStateList<PageAnchor>,
     forwardStack: SnapshotStateList<PageAnchor>,
@@ -310,11 +323,9 @@ private suspend fun LazyListState.scrollToNextPage(
         scrollToItem(target.index, target.offset)
         return
     }
-    if (!canScrollForward) return
-    scrollBy(pageScrollDistance())
-    if (canScrollForward && firstVisibleItemScrollOffset > 0) {
-        scrollToItem(firstVisibleItemIndex, 0)
-    }
+    val targetIndex = nextPageStartIndex() ?: return
+    if (targetIndex <= current.index) return
+    scrollToItem(targetIndex, 0)
     val next = currentPageAnchor()
     if (next != current) {
         backStack.add(current)
@@ -325,6 +336,23 @@ private fun LazyGridState.pageScrollDistance(): Float {
     val info = layoutInfo
     val visibleHeight = info.viewportEndOffset - info.viewportStartOffset
     return (if (visibleHeight > 0) visibleHeight else info.viewportSize.height).toFloat()
+}
+
+private fun LazyGridState.nextPageStartIndex(): Int? {
+    val info = layoutInfo
+    val visible = info.visibleItemsInfo
+    if (visible.isEmpty()) return null
+    val partial = visible.firstOrNull { it.offset.y + it.size.height > info.viewportEndOffset }
+    if (partial != null) {
+        val rowTop = partial.offset.y
+        return visible.filter { it.offset.y == rowTop }.minOf { it.index }
+    }
+    val last = visible.last()
+    return if (last.index < info.totalItemsCount - 1) last.index + 1 else null
+}
+
+private fun LazyGridState.hasNextPage(): Boolean {
+    return canScrollForward && nextPageStartIndex() != null
 }
 
 private suspend fun LazyGridState.scrollToPreviousPage(
@@ -359,11 +387,9 @@ private suspend fun LazyGridState.scrollToNextPage(
         scrollToItem(target.index, target.offset)
         return
     }
-    if (!canScrollForward) return
-    scrollBy(pageScrollDistance())
-    if (canScrollForward && firstVisibleItemScrollOffset > 0) {
-        scrollToItem(firstVisibleItemIndex, 0)
-    }
+    val targetIndex = nextPageStartIndex() ?: return
+    if (targetIndex <= current.index) return
+    scrollToItem(targetIndex, 0)
     val next = currentPageAnchor()
     if (next != current) {
         backStack.add(current)

@@ -17,6 +17,7 @@ import eu.kanade.presentation.components.TabbedDialogPaddings
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.LocalEinkMode
 
 @Composable
 fun ReaderSettingsDialog(
@@ -31,6 +32,7 @@ fun ReaderSettingsDialog(
         stringResource(MR.strings.custom_filter),
     )
     val pagerState = rememberPagerState { tabTitles.size }
+    val einkMode = LocalEinkMode.current
 
     BoxWithConstraints {
         TabbedDialog(
@@ -44,8 +46,11 @@ fun ReaderSettingsDialog(
         ) { page ->
             val window = (LocalView.current.parent as? DialogWindowProvider)?.window
 
-            LaunchedEffect(pagerState.currentPage) {
-                if (pagerState.currentPage == 2) {
+            LaunchedEffect(pagerState.currentPage, einkMode) {
+                if (einkMode) {
+                    window?.setDimAmount(0f)
+                    if (pagerState.currentPage == 2) onHideMenus() else onShowMenus()
+                } else if (pagerState.currentPage == 2) {
                     window?.setDimAmount(0f)
                     onHideMenus()
                 } else {

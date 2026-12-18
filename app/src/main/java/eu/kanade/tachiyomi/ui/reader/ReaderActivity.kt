@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -82,10 +81,8 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
-import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuViewer
-import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonViewer
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.readerBackgroundColor
@@ -110,7 +107,6 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.EinkPageControls
 import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.Duration.Companion.seconds
 
@@ -323,57 +319,10 @@ class ReaderActivity : BaseActivity() {
                         totalPages = state.totalPages,
                         modifier = Modifier
                             .align(Alignment.BottomCenter),
-                        palette = einkPalette,
                     )
                 }
 
                 ContentOverlay(state = state)
-
-                val viewer = state.viewer
-                if (
-                    einkMode &&
-                    !state.menuVisible &&
-                    state.dialog == null &&
-                    state.currentPage > 0 &&
-                    (viewer is PagerViewer || viewer is WebtoonViewer)
-                ) {
-                    val isWebtoon = viewer is WebtoonViewer
-                    val chapters = state.viewerChapters
-                    val canGoUp = if (isWebtoon) {
-                        true
-                    } else {
-                        state.currentPage > 1 || chapters?.prevChapter != null
-                    }
-                    val canGoDown = if (isWebtoon) {
-                        true
-                    } else {
-                        (state.totalPages > 0 && state.currentPage < state.totalPages) ||
-                            chapters?.nextChapter != null
-                    }
-                    EinkPageControls(
-                        canGoUp = canGoUp,
-                        canGoDown = canGoDown,
-                        onGoUp = {
-                            when (viewer) {
-                                is PagerViewer -> viewer.moveToPrevious()
-                                is WebtoonViewer -> viewer.moveToPrevious()
-                                else -> Unit
-                            }
-                        },
-                        onGoDown = {
-                            when (viewer) {
-                                is PagerViewer -> viewer.moveToNext()
-                                is WebtoonViewer -> viewer.moveToNext()
-                                else -> Unit
-                            }
-                        },
-                        upContentDescription = stringResource(MR.strings.eink_control_previous_page),
-                        downContentDescription = stringResource(MR.strings.eink_control_next_page),
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(end = 16.dp, bottom = 24.dp),
-                    )
-                }
 
                 AppBars(state = state, einkPalette = einkPalette)
             }

@@ -30,7 +30,7 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "app.shihon.eink"
+        applicationId = "app.mihon"
 
         versionCode = 3
         versionName = "1.0.1"
@@ -337,7 +337,7 @@ androidComponents {
             val abi = output.filters.singleOrNull()?.identifier ?: "universal"
             output.outputFileName.set(
                 output.versionName.map { versionName ->
-                    "Zhiben-Ink-v$versionName-$abi-${variant.name}.apk"
+                    "Mihon-v$versionName-$abi-${variant.name}.apk"
                 },
             )
         }

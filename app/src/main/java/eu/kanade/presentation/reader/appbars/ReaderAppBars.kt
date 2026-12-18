@@ -111,8 +111,9 @@ fun ReaderAppBars(
 
     val content: @Composable () -> Unit = {
         Column(modifier = Modifier.fillMaxHeight()) {
-            AnimatedVisibility(
+            ReaderBarVisibility(
                 visible = visible,
+                einkMode = einkMode,
                 enter = topEnter,
                 exit = topExit,
             ) {
@@ -158,8 +159,9 @@ fun ReaderAppBars(
                     LocalLayoutDirection provides if (sliderOnLeft) LayoutDirection.Ltr else LayoutDirection.Rtl,
                 ) {
                     Row(modifier = Modifier.weight(1f)) {
-                        AnimatedVisibility(
+                        ReaderBarVisibility(
                             visible = visible,
+                            einkMode = einkMode,
                             enter = leftEnter,
                             exit = leftExit,
                         ) {
@@ -192,8 +194,9 @@ fun ReaderAppBars(
                 Spacer(Modifier.weight(1f))
             }
 
-            AnimatedVisibility(
+            ReaderBarVisibility(
                 visible = visible,
+                einkMode = einkMode,
                 enter = bottomEnter,
                 exit = bottomExit,
             ) {
@@ -261,5 +264,25 @@ fun ReaderAppBars(
         }
     } else {
         content()
+    }
+}
+
+@Composable
+private fun ReaderBarVisibility(
+    visible: Boolean,
+    einkMode: Boolean,
+    enter: EnterTransition,
+    exit: ExitTransition,
+    content: @Composable () -> Unit,
+) {
+    if (einkMode) {
+        if (visible) content()
+    } else {
+        AnimatedVisibility(
+            visible = visible,
+            enter = enter,
+            exit = exit,
+            content = { content() },
+        )
     }
 }
