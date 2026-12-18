@@ -5,6 +5,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateJob
+import eu.kanade.tachiyomi.data.backup.webdav.WebDavBackupJob
 import mihon.core.migration.Migration
 import mihon.core.migration.MigrationContext
 
@@ -17,6 +18,7 @@ class SetupBackupCreateMigration(
 
     override suspend fun invoke(migrationContext: MigrationContext): Boolean {
         BackupCreateJob.setupTask(context)
+        WebDavBackupJob.setupTask(context)
         return true
     }
 }

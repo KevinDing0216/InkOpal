@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
+import eu.kanade.tachiyomi.util.storage.getUriCompat
 import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
 import okio.buffer
@@ -32,6 +33,7 @@ import tachiyomi.domain.manga.interactor.GetFavorites
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.i18n.MR
+import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -82,23 +84,7 @@ class BackupCreator(
                 throw IllegalStateException(context.stringResource(MR.strings.create_backup_file_error))
             }
 
-            val nonFavoriteManga = if (options.readEntries) mangaRepository.getReadMangaNotInLibrary() else emptyList()
-            val backupManga = backupMangas(getFavorites.await() + nonFavoriteManga, options)
-
-            val backup = Backup(
-                backupManga = backupManga,
-                backupCategories = backupCategories(options),
-                backupSources = backupSources(backupManga),
-                backupPreferences = backupAppPreferences(options),
-                backupExtensionStores = backupExtensionStores(options),
-                backupSourcePreferences = backupSourcePreferences(options),
-            )
-
-            val byteArray = parser.encodeToByteArray(Backup.serializer(), backup)
-            if (byteArray.isEmpty()) {
-                throw IllegalStateException(context.stringResource(MR.strings.empty_backup_error))
-            }
-
+            val byteArray = encodeBackup(options)
             file.openOutputStream()
                 .also {
                     // Force overwrite old file
@@ -122,6 +108,44 @@ class BackupCreator(
             file?.delete()
             throw e
         }
+    }
+
+    /**
+     * Creates a backup in [file]. The file must be inside a directory exposed by this app's
+     * FileProvider (the WebDAV backup worker uses the cache directory).
+     */
+    suspend fun backupToFile(file: File, options: BackupOptions): File {
+        try {
+            file.parentFile?.mkdirs()
+            val byteArray = encodeBackup(options)
+            file.outputStream().sink().gzip().buffer().use { it.write(byteArray) }
+            backupFileValidator.validate(file.getUriCompat(context))
+            return file
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, e)
+            file.delete()
+            throw e
+        }
+    }
+
+    private suspend fun encodeBackup(options: BackupOptions): ByteArray {
+        val nonFavoriteManga = if (options.readEntries) mangaRepository.getReadMangaNotInLibrary() else emptyList()
+        val backupManga = backupMangas(getFavorites.await() + nonFavoriteManga, options)
+
+        val backup = Backup(
+            backupManga = backupManga,
+            backupCategories = backupCategories(options),
+            backupSources = backupSources(backupManga),
+            backupPreferences = backupAppPreferences(options),
+            backupExtensionStores = backupExtensionStores(options),
+            backupSourcePreferences = backupSourcePreferences(options),
+        )
+
+        val byteArray = parser.encodeToByteArray(Backup.serializer(), backup)
+        if (byteArray.isEmpty()) {
+            throw IllegalStateException(context.stringResource(MR.strings.empty_backup_error))
+        }
+        return byteArray
     }
 
     private suspend fun backupCategories(options: BackupOptions): List<BackupCategory> {

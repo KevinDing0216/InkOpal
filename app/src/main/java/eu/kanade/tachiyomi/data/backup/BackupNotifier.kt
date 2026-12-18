@@ -88,6 +88,45 @@ class BackupNotifier(
         }
     }
 
+    fun showWebDavBackupProgress(): NotificationCompat.Builder {
+        val builder = with(progressNotificationBuilder) {
+            setContentTitle(context.stringResource(MR.strings.webdav_backup_progress))
+
+            setProgress(0, 0, true)
+            clearActions()
+        }
+
+        builder.show(Notifications.ID_BACKUP_PROGRESS)
+
+        return builder
+    }
+
+    fun showWebDavBackupComplete(remotePath: String) {
+        context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
+
+        with(completeNotificationBuilder) {
+            setContentTitle(context.stringResource(MR.strings.webdav_backup_complete))
+            setContentText(remotePath)
+            setContentIntent(null)
+
+            clearActions()
+            show(Notifications.ID_BACKUP_COMPLETE)
+        }
+    }
+
+    fun showWebDavBackupError(error: String?) {
+        context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
+
+        with(completeNotificationBuilder) {
+            setContentTitle(context.stringResource(MR.strings.webdav_backup_error))
+            setContentText(error)
+            setContentIntent(null)
+
+            clearActions()
+            show(Notifications.ID_BACKUP_COMPLETE)
+        }
+    }
+
     fun showRestoreProgress(
         content: String = "",
         progress: Int = 0,

@@ -44,16 +44,21 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.StorageInfo
+import eu.kanade.presentation.more.settings.screen.data.WebDavSettingsScreen
 import eu.kanade.presentation.more.settings.widget.BasePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateJob
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreJob
+import eu.kanade.tachiyomi.data.backup.webdav.WebDavBackupJob
+import eu.kanade.tachiyomi.data.backup.webdav.toWebDavErrorMessage
 import eu.kanade.tachiyomi.data.export.LibraryExporter
 import eu.kanade.tachiyomi.data.export.LibraryExporter.ExportOptions
+import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -63,6 +68,7 @@ import mihon.icons.materialsymbols.automirroredrounded.Help
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.displayablePath
 import tachiyomi.core.common.util.lang.launchNonCancellable
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
@@ -72,6 +78,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
+import java.io.File
 
 object SettingsDataScreen : SearchableSettings {
 
@@ -104,6 +111,7 @@ object SettingsDataScreen : SearchableSettings {
             Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.pref_storage_location_info)),
 
             getBackupAndRestoreGroup(backupPreferences = backupPreferences),
+            getWebDavGroup(backupPreferences = backupPreferences),
             getDataGroup(),
             getExportGroup(),
         )
@@ -262,12 +270,117 @@ object SettingsDataScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_backup_interval),
                     onValueChanged = {
                         BackupCreateJob.setupTask(context, it)
+                        WebDavBackupJob.setupTask(context, it)
                         true
                     },
                 ),
                 Preference.PreferenceItem.InfoPreference(
                     stringResource(MR.strings.backup_info) + "\n\n" +
                         stringResource(MR.strings.last_auto_backup_info, relativeTimeSpanString(lastAutoBackup)),
+                ),
+            ),
+        )
+    }
+
+    @Composable
+    private fun getWebDavGroup(backupPreferences: BackupPreferences): Preference.PreferenceGroup {
+        val context = LocalContext.current
+        val navigator = LocalNavigator.currentOrThrow
+        val scope = rememberCoroutineScope()
+        val webDavClient = remember { context.appGraph.webDavClient }
+
+        val serverUrl by backupPreferences.webDavUrl.collectAsState()
+        val autoSync by backupPreferences.webDavAutoSync.collectAsState()
+        val backupInterval by backupPreferences.backupInterval.collectAsState()
+        val lastSync by backupPreferences.lastWebDavSyncTimestamp.collectAsState()
+        var restoring by remember { mutableStateOf(false) }
+        val configured = serverUrl.isNotBlank()
+
+        LaunchedEffect(autoSync, backupInterval, serverUrl) {
+            WebDavBackupJob.setupTask(context)
+        }
+
+        return Preference.PreferenceGroup(
+            title = stringResource(MR.strings.webdav_backup_sync),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.webdav_settings),
+                    subtitle = if (configured) {
+                        stringResource(MR.strings.webdav_settings_summary_configured, serverUrl)
+                    } else {
+                        stringResource(MR.strings.webdav_settings_summary_not_configured)
+                    },
+                    onClick = { navigator.push(WebDavSettingsScreen()) },
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = backupPreferences.webDavAutoSync,
+                    title = stringResource(MR.strings.webdav_auto_sync),
+                    subtitle = stringResource(MR.strings.webdav_auto_sync_summary),
+                    enabled = configured,
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.webdav_backup_now),
+                    subtitle = stringResource(MR.strings.webdav_backup_now_summary),
+                    enabled = configured,
+                    onClick = {
+                        if (
+                            BackupCreateJob.isManualJobRunning(context) ||
+                            BackupRestoreJob.isRunning(context.workManager) ||
+                            WebDavBackupJob.isRunning(context)
+                        ) {
+                            context.toast(MR.strings.webdav_job_running)
+                        } else {
+                            WebDavBackupJob.startNow(context)
+                            context.toast(MR.strings.webdav_backup_started)
+                        }
+                    },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.webdav_restore_now),
+                    subtitle = if (restoring) {
+                        stringResource(MR.strings.webdav_restore_downloading)
+                    } else {
+                        stringResource(MR.strings.webdav_restore_now_summary)
+                    },
+                    enabled = configured,
+                    onClick = {
+                        if (!restoring) {
+                            if (BackupRestoreJob.isRunning(context.workManager)) {
+                                context.toast(MR.strings.restore_in_progress)
+                            } else {
+                                if (DeviceUtil.isMiui && DeviceUtil.isMiuiOptimizationDisabled()) {
+                                    context.toast(MR.strings.restore_miui_warning)
+                                }
+                                restoring = true
+                                scope.launch {
+                                    val file = File(
+                                        context.cacheDir,
+                                        "webdav_restore_${System.currentTimeMillis()}.tachibk",
+                                    )
+                                    try {
+                                        withIOContext {
+                                            webDavClient.download(backupPreferences.webDavConfig(), file)
+                                        }
+                                        restoring = false
+                                        navigator.push(RestoreBackupScreen(file.getUriCompat(context).toString()))
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Throwable) {
+                                        file.delete()
+                                        restoring = false
+                                        context.toast(e.toWebDavErrorMessage(context))
+                                    }
+                                }
+                            }
+                        }
+                    },
+                ),
+                Preference.PreferenceItem.InfoPreference(
+                    title = if (lastSync > 0) {
+                        stringResource(MR.strings.webdav_last_sync, relativeTimeSpanString(lastSync))
+                    } else {
+                        stringResource(MR.strings.webdav_never_synced)
+                    },
                 ),
             ),
         )
