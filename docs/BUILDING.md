@@ -19,7 +19,7 @@ python3 scripts/check_translations.py
 Windows 下使用 `python` 和 `gradlew.bat`。
 
 - Debug 包名：`app.inkleaf.reader.dev`，使用 Android 调试证书。
-- Release 包名：`app.inkleaf.reader`，版本名称来自 `app/build.gradle.kts`（当前 `1.0.12`，versionCode `14`），仅构建 `arm64-v8a`。
+- Release 包名：`app.inkleaf.reader`，版本名称来自 `app/build.gradle.kts`（当前 `1.0.13`，versionCode `15`），仅构建 `arm64-v8a`。
 - Release 输出：`app/build/outputs/apk/release/InkLeaf-v<versionName>-arm64-v8a-release.apk`。
 - 未配置发布签名时，Release APK 为未签名包，不会回退调试签名。
 - 默认不启用遥测或应用内更新检查。下载更新请使用本仓库 Releases。
@@ -55,7 +55,7 @@ apksigner verify --print-certs app/build/outputs/apk/release/InkLeaf-*-release.a
 
 ### 1. 准备仓库
 
-1. 在 GitHub 新建空仓库，然后把本地 `main` 分支和 `v1.0.12` 标签推送到你的仓库。
+1. 在 GitHub 新建空仓库，然后把本地 `main` 分支和 `v1.0.13` 标签推送到你的仓库。
 2. 确认仓库中不包含 `keystore.properties`、`.jks`、`.tian` 凭据或本地 `deliverables/` 签名材料。
 3. 发布 APK 的说明见 `docs/RELEASE_NOTES.md`。
 
@@ -74,11 +74,11 @@ Windows 可用 PowerShell 生成 Base64：`[Convert]::ToBase64String([IO.File]::
 
 ### 3. 推送标签生成草稿 Release
 
-本地已创建带注释的 `v1.0.12` 标签；推送标签即可触发 Release 工作流：
+本地已创建带注释的 `v1.0.13` 标签；推送标签即可触发 Release 工作流：
 
 ```bash
 git push -u origin main
-git push origin v1.0.12
+git push origin v1.0.13
 ```
 
 工作流会：校验标签与 `versionName` 一致 → 翻译检查 → 格式/单测/数据库迁移检查 → 解码临时签名密钥 → 构建签名 Release APK → 校验签名 → 生成 `SHA256SUMS.txt` → 创建 **draft** GitHub Release 并上传 APK 与校验文件。检查草稿内容后手动点击 **Publish release**。
@@ -87,4 +87,4 @@ git push origin v1.0.12
 
 ### 4. 不经过 Actions 的本地发布
 
-本地已生成签名 APK 和校验值。也可以在 GitHub 新建 Release，手工上传 `InkLeaf-v1.0.12-arm64-v8a-release.apk`、`SHA256SUMS.txt` 和发布说明。请不要上传 keystore、`keystore.properties` 或包含密码的说明文件。
+本地已生成签名 APK 和校验值。也可以在 GitHub 新建 Release，手工上传 `InkLeaf-v1.0.13-arm64-v8a-release.apk`、`SHA256SUMS.txt` 和发布说明。请不要上传 keystore、`keystore.properties` 或包含密码的说明文件。

@@ -14,8 +14,8 @@ InkLeaf は [Mihon](https://github.com/mihonapp/mihon) と [Shihon](https://gith
 
 このリポジトリの **Releases** からインストールしてください。
 
-- バージョン `v1.0.12`（versionCode 14）、Android 8.0 以上、arm64-v8a。
-- リリース版 APK: `InkLeaf-v1.0.12-arm64-v8a-release.apk`、アプリ ID `app.inkleaf.reader`。
+- バージョン `v1.0.13`（versionCode 15）、Android 8.0 以上、arm64-v8a。
+- リリース版 APK: `InkLeaf-v1.0.13-arm64-v8a-release.apk`、アプリ ID `app.inkleaf.reader`。
 - デバッグ版: `app.inkleaf.reader.dev`（Android デバッグ証明書）。
 - 添付の `SHA256SUMS.txt` で APK を検証できます。
 - 本リポジトリ独自の鍵で署名しており、今後の InkLeaf 版で上書き更新できます。公式 Mihon や旧 Shihon / Zhiben とはパッケージが異なるため、データ移行前にバックアップを書き出してください。

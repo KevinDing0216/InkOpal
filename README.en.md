@@ -14,8 +14,8 @@ InkLeaf is a fork based on [Mihon](https://github.com/mihonapp/mihon) and [Shiho
 
 Install packages from this repository's **Releases** page.
 
-- Version `v1.0.12` (versionCode 14), Android 8.0+, arm64-v8a.
-- Release package: `InkLeaf-v1.0.12-arm64-v8a-release.apk`, application ID `app.inkleaf.reader`.
+- Version `v1.0.13` (versionCode 15), Android 8.0+, arm64-v8a.
+- Release package: `InkLeaf-v1.0.13-arm64-v8a-release.apk`, application ID `app.inkleaf.reader`.
 - Debug package: `app.inkleaf.reader.dev` (Android debug certificate).
 - Verify APKs with the attached `SHA256SUMS.txt`.
 - The release uses this repository's own signing key and upgrades over later InkLeaf releases. It is independent from official Mihon, Shihon and Zhiben packages; export a backup before moving libraries.

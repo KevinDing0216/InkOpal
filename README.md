@@ -14,8 +14,8 @@ InkLeaf（墨页）基于 [Mihon](https://github.com/mihonapp/mihon) / [Shihon](
 
 安装包发布在 GitHub 仓库的 **Releases** 页面：
 
-- **版本**：`v1.0.12`（versionCode 14）
-- **正式版**：`InkLeaf-v1.0.12-arm64-v8a-release.apk`，包名 `app.inkleaf.reader`
+- **版本**：`v1.0.13`（versionCode 15）
+- **正式版**：`InkLeaf-v1.0.13-arm64-v8a-release.apk`，包名 `app.inkleaf.reader`
 - **调试版**：包名 `app.inkleaf.reader.dev`，使用 Android 调试证书
 - **系统要求**：Android 8.0 及以上，arm64-v8a
 - **安装**：使用本仓库独立发布密钥签名，后续版本可覆盖升级；与官方 Mihon、旧 Shihon / 纸本墨水屏包名不同，可并存但数据不互通，请先导出备份再迁移。
@@ -64,7 +64,7 @@ Windows 使用 `python` 与 `gradlew.bat`。签名方式、环境变量、GitHub
 ## 发布与贡献
 
 - 每次代码修改递增 `versionName` 与 `versionCode`，并同步 README、CHANGELOG 和构建说明。
-- 发布标签需与 `versionName` 一致（例如 `v1.0.12`）；推送标签后 Release 工作流会校验、构建签名 APK、生成 SHA-256 并创建 **草稿 Release**，确认后再发布。
+- 发布标签需与 `versionName` 一致（例如 `v1.0.13`）；推送标签后 Release 工作流会校验、构建签名 APK、生成 SHA-256 并创建 **草稿 Release**，确认后再发布。
 - 问题反馈请使用 GitHub Issues，并附设备型号、系统版本、应用版本和复现步骤；请勿上传私人书库或账号信息。
 
 ## 许可与致谢

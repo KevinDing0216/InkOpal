@@ -138,17 +138,30 @@ private class LazyListPageNavigator(private val state: LazyListState) : EinkPage
     private val backStack = mutableStateListOf<PageAnchor>()
     private val forwardStack = mutableStateListOf<PageAnchor>()
     private val paging = mutableStateOf(false)
+    private var layoutSignature: ListLayoutSignature? = null
+
+    private fun historyMatchesLayout(): Boolean = layoutSignature == state.listLayoutSignature()
+
+    private fun syncLayout() {
+        val signature = state.listLayoutSignature()
+        if (signature != layoutSignature) {
+            backStack.clear()
+            forwardStack.clear()
+            layoutSignature = signature
+        }
+    }
 
     override val canGoUp: Boolean
-        get() = backStack.isNotEmpty() || state.canScrollBackward
+        get() = (historyMatchesLayout() && backStack.isNotEmpty()) || state.canScrollBackward
 
     override val canGoDown: Boolean
-        get() = forwardStack.isNotEmpty() || state.hasNextPage()
+        get() = (historyMatchesLayout() && forwardStack.isNotEmpty()) || state.hasNextPage()
 
     override suspend fun goUp() {
         if (paging.value) return
         paging.value = true
         try {
+            syncLayout()
             state.scrollToPreviousPage(backStack, forwardStack)
         } finally {
             paging.value = false
@@ -159,6 +172,7 @@ private class LazyListPageNavigator(private val state: LazyListState) : EinkPage
         if (paging.value) return
         paging.value = true
         try {
+            syncLayout()
             state.scrollToNextPage(backStack, forwardStack)
         } finally {
             paging.value = false
@@ -170,17 +184,30 @@ private class LazyGridPageNavigator(private val state: LazyGridState) : EinkPage
     private val backStack = mutableStateListOf<PageAnchor>()
     private val forwardStack = mutableStateListOf<PageAnchor>()
     private val paging = mutableStateOf(false)
+    private var layoutSignature: GridLayoutSignature? = null
+
+    private fun historyMatchesLayout(): Boolean = layoutSignature == state.gridLayoutSignature()
+
+    private fun syncLayout() {
+        val signature = state.gridLayoutSignature()
+        if (signature != layoutSignature) {
+            backStack.clear()
+            forwardStack.clear()
+            layoutSignature = signature
+        }
+    }
 
     override val canGoUp: Boolean
-        get() = backStack.isNotEmpty() || state.canScrollBackward
+        get() = (historyMatchesLayout() && backStack.isNotEmpty()) || state.canScrollBackward
 
     override val canGoDown: Boolean
-        get() = forwardStack.isNotEmpty() || state.hasNextPage()
+        get() = (historyMatchesLayout() && forwardStack.isNotEmpty()) || state.hasNextPage()
 
     override suspend fun goUp() {
         if (paging.value) return
         paging.value = true
         try {
+            syncLayout()
             state.scrollToPreviousPage(backStack, forwardStack)
         } finally {
             paging.value = false
@@ -191,6 +218,7 @@ private class LazyGridPageNavigator(private val state: LazyGridState) : EinkPage
         if (paging.value) return
         paging.value = true
         try {
+            syncLayout()
             state.scrollToNextPage(backStack, forwardStack)
         } finally {
             paging.value = false
@@ -291,6 +319,48 @@ private fun EinkScrollControls(
 }
 
 private data class PageAnchor(val index: Int, val offset: Int)
+
+private data class ListLayoutSignature(
+    val viewportWidth: Int,
+    val viewportHeight: Int,
+    val totalItemsCount: Int,
+)
+
+private data class GridLayoutSignature(
+    val viewportWidth: Int,
+    val viewportHeight: Int,
+    val modalItemWidth: Int,
+    val modalItemHeight: Int,
+    val totalItemsCount: Int,
+)
+
+private fun LazyListState.listLayoutSignature(): ListLayoutSignature {
+    val info = layoutInfo
+    return ListLayoutSignature(
+        viewportWidth = info.viewportSize.width,
+        viewportHeight = info.viewportSize.height,
+        totalItemsCount = info.totalItemsCount,
+    )
+}
+
+private fun LazyGridState.gridLayoutSignature(): GridLayoutSignature {
+    val info = layoutInfo
+    val modalItemSize = info.visibleItemsInfo
+        .groupingBy { it.size }
+        .eachCount()
+        .entries
+        .sortedWith(compareByDescending<Map.Entry<androidx.compose.ui.unit.IntSize, Int>> { it.value })
+        .firstOrNull()
+        ?.key
+        ?: androidx.compose.ui.unit.IntSize.Zero
+    return GridLayoutSignature(
+        viewportWidth = info.viewportSize.width,
+        viewportHeight = info.viewportSize.height,
+        modalItemWidth = modalItemSize.width,
+        modalItemHeight = modalItemSize.height,
+        totalItemsCount = info.totalItemsCount,
+    )
+}
 
 private fun LazyListState.currentPageAnchor() = PageAnchor(firstVisibleItemIndex, firstVisibleItemScrollOffset)
 
