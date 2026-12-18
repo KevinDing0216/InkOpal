@@ -1,25 +1,37 @@
-# Shihon 1.0.1 · 纸本 / 紙本
+# InkLeaf 1.0.12 · 墨页
 
-## 简体中文
+InkLeaf（墨页）首个独立品牌版本，适用于 Android 8.0 及以上的 arm64-v8a 墨水屏设备。
 
-Shihon 1.0.1 修复版，适用于 Android 8.0 及以上的 arm64-v8a 设备。
+## 安装包
 
-- 修复 Android 14 及以上系统中，启动时加载扩展可能闪退的问题（[#1](https://github.com/conezcc/Shihon/issues/1)）。
+- `InkLeaf-v1.0.12-arm64-v8a-release.apk`：正式签名版，包名 `app.inkleaf.reader`，versionCode `14`。
+- `SHA256SUMS.txt`：APK 的 SHA-256 校验值。
+- 本版本使用 InkLeaf 独立发布密钥签名；与官方 Mihon、旧 Shihon / 纸本墨水屏 / Zhiben 包名不同，不会覆盖旧应用，数据也不互通。迁移前请先在旧版导出本地备份，再在新版还原。
 
-下载 `Shihon-v1.0.1-arm64-v8a-release.apk`，通过 `SHA256SUMS.txt` 校验，可直接覆盖安装 1.0.0。详细功能见 [中文 README](https://github.com/conezcc/Shihon/blob/v1.0.1/README.md)。
+## 本版亮点
 
-## English
+- **全新品牌**：应用名“墨页 / InkLeaf”，包名 `app.inkleaf.reader`，全新“墨页与新叶”图标、启动页与应用内标识，不再使用 Mihon 官方名称和图标。
+- **墨水屏阅读**：纯白纸面与高对比度界面、整页瞬切翻页、原版白色描边页码、无菜单动画；关闭“点按区域提示”后不再误显示。
+- **固定分页与手势**：书架、更新、历史、浏览、更多、设置和章节目录采用固定分页；下一页从第一个未完整显示的封面行开始，上翻按历史返回；主页使用底部导航栏右侧 104×48dp 胶囊（右侧留白 16dp，无页可翻时保持灰色禁用），子页面使用同尺寸右下角悬浮胶囊。
+- **音量键全局翻页**：首次按下立即翻页，支持分页阅读、WebToon、WebGPU 和带分页控制的列表；可在设置中开关及反转上下方向。
+- **图源与扩展**：信任插件后保持滚动位置；章节目录支持固定分页；还原备份后刷新插件商店元数据并重新拉取可用插件。
+- **备份**：本地备份与还原可用；标准 WebDAV 入口在此版本暂时隐藏，已排程的相关后台任务会取消。
+- **图像处理**：亮度、对比度、Gamma 与离线文字增强保留。
 
-Shihon 1.0.1 for Android 8.0+ on arm64-v8a devices.
+## 已知限制
 
-- Fixed a crash while loading extensions at startup on Android 14 and later ([#1](https://github.com/conezcc/Shihon/issues/1)).
+- 仅提供 arm64-v8a；不支持 32 位设备。
+- 掌阅 SmartOS“瀑布翻页”尚无可靠第三方命令接口，本版仍只支持原生水波纹通道（在支持的设备上可用）。
+- WebDAV 暂时隐藏，将在服务端/接口稳定后恢复。
+- 不同 ROM 与墨水屏硬件的刷新策略存在差异，残留与按键时延请以真机表现为准。
 
-Download `Shihon-v1.0.1-arm64-v8a-release.apk`, verify it with `SHA256SUMS.txt` and install it over 1.0.0. See the [English README](https://github.com/conezcc/Shihon/blob/v1.0.1/README.en.md).
+## 从上一版本升级
 
-## 日本語
+InkLeaf 1.0.12 是新的包名和签名，不能直接覆盖此前的 Mihon/Zhiben/Shihon 包：
 
-Shihon 1.0.1 修正版。Android 8.0 以降の arm64-v8a 端末に対応します。
+1. 在旧版应用中导出完整本地备份。
+2. 安装 `InkLeaf-v1.0.12-arm64-v8a-release.apk`。
+3. 完成首次设置后，在「更多 → 设置 → 数据与存储 → 还原备份」选择刚导出的备份文件。
+4. 已安装的扩展插件如未显示，请先在扩展/插件页信任或重新安装；Mihon 备份保存的是插件商店而不是 APK 本体。
 
-- Android 14 以降で、起動時に拡張機能を読み込むとクラッシュすることがある問題を修正しました（[#1](https://github.com/conezcc/Shihon/issues/1)）。
-
-`Shihon-v1.0.1-arm64-v8a-release.apk` をダウンロードし、`SHA256SUMS.txt` で確認してください。1.0.0 に上書きインストールできます。詳しくは[日本語 README](https://github.com/conezcc/Shihon/blob/v1.0.1/README.ja.md)をご覧ください。
+更多说明见 [README](../README.md)，反馈请使用本仓库 Issues。

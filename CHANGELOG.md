@@ -1,4 +1,11 @@
-# Mihon 墨水屏定制版更新记录
+# InkLeaf / 墨页更新记录
+
+## 1.0.12 — 2026-12-19（versionCode 14）
+
+- 独立品牌 **墨页 / InkLeaf**：应用名改为 InkLeaf（中文“墨页”、繁體“墨頁”、日本語“インクリーフ”），applicationId 改为 `app.inkleaf.reader`（调试版 `app.inkleaf.reader.dev`），发布 APK 文件名为 `InkLeaf-v1.0.12-...`。
+- 全新的“墨页与新叶”自有图标：重绘主题色深墨绿背景、暖白书页与薄荷新叶的自适应启动图标、单色主题图标、启动页和通知/关于页矢量标识，不再引用 Mihon 图标资源。
+- GitHub 发布整理：更新中文/英文/日文 README、隐私说明、发布说明、Issue 模板和 Actions 工作流名称；发布签名环境变量优先使用 `INKLEAF_*`（兼容旧 `SHIHON_*`）；Release 工作流使用 `INKLEAF_SIGNING_KEY` 等 Secrets，仍先生成草稿 Release。新增 InkLeaf 自有 SVG 资产。
+- 保留此前全部功能：墨水屏阅读、固定分页、底栏 16dp 右边距胶囊、章节目录分页、音量键全局翻页、点按区提示开关修复、插件信任滚动锚点、本地备份；标准 WebDAV 入口仍暂时隐藏。
 
 ## 1.0.11 — 2026-12-18（versionCode 13）
 

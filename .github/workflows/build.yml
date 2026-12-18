@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    name: Verify and build Shihon
+    name: Verify and build InkLeaf
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -44,7 +44,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: Shihon-unsigned-${{ github.sha }}
+          name: InkLeaf-unsigned-${{ github.sha }}
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14

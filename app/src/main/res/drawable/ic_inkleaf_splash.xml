@@ -3,7 +3,6 @@
     <item
         android:width="72dp"
         android:height="72dp"
-        android:drawable="@drawable/ic_mihon"
-        android:gravity="center"
-        android:tint="@android:color/black" />
+        android:drawable="@drawable/ic_inkleaf_logo"
+        android:gravity="center" />
 </layer-list>

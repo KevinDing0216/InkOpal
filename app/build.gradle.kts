@@ -30,10 +30,10 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "app.mihon"
+        applicationId = "app.inkleaf.reader"
 
-        versionCode = 13
-        versionName = "1.0.11"
+        versionCode = 14
+        versionName = "1.0.12"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
@@ -44,13 +44,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    val releaseStore = System.getenv("SHIHON_KEYSTORE_PATH")
+    val releaseStore = System.getenv("INKLEAF_KEYSTORE_PATH") ?: System.getenv("SHIHON_KEYSTORE_PATH")
     val releaseSigning = if (!releaseStore.isNullOrBlank()) {
         signingConfigs.create("release") {
             storeFile = file(releaseStore)
-            storePassword = requireNotNull(System.getenv("SHIHON_STORE_PASSWORD"))
-            keyAlias = requireNotNull(System.getenv("SHIHON_KEY_ALIAS"))
-            keyPassword = requireNotNull(System.getenv("SHIHON_KEY_PASSWORD"))
+            storePassword = requireNotNull(
+                System.getenv("INKLEAF_STORE_PASSWORD") ?: System.getenv("SHIHON_STORE_PASSWORD"),
+            )
+            keyAlias = requireNotNull(System.getenv("INKLEAF_KEY_ALIAS") ?: System.getenv("SHIHON_KEY_ALIAS"))
+            keyPassword = requireNotNull(
+                System.getenv("INKLEAF_KEY_PASSWORD") ?: System.getenv("SHIHON_KEY_PASSWORD"),
+            )
         }
     } else if (keystorePropertiesFile.exists()) {
         val keystoreProperties = FileInputStream(keystorePropertiesFile).use { Properties().apply { load(it) } }
@@ -337,7 +341,7 @@ androidComponents {
             val abi = output.filters.singleOrNull()?.identifier ?: "universal"
             output.outputFileName.set(
                 output.versionName.map { versionName ->
-                    "Mihon-v$versionName-$abi-${variant.name}.apk"
+                    "InkLeaf-v$versionName-$abi-${variant.name}.apk"
                 },
             )
         }

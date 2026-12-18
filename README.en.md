@@ -1,70 +1,45 @@
 <div align="center">
-<img src=".github/assets/shihon.svg" alt="Shihon" width="88" />
+<img src=".github/assets/inkleaf.svg" alt="InkLeaf" width="96" />
 
-# Shihon
+# InkLeaf
 
 [简体中文](README.md) · **English** · [日本語](README.ja.md)
 
-[![Build](https://github.com/conezcc/Shihon/actions/workflows/build.yml/badge.svg)](https://github.com/conezcc/Shihon/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/conezcc/Shihon)](https://github.com/conezcc/Shihon/releases)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-
+An Android manga reader tuned for E-Ink devices.
 </div>
 
-Shihon (紙本) is an Android manga reader based on [Mihon](https://github.com/mihonapp/mihon). It adds water-ripple page turns, offline text enhancement and region navigation for large images. The interface supports Chinese, English and Japanese.
+InkLeaf is a fork based on [Mihon](https://github.com/mihonapp/mihon) and [Shihon](https://github.com/conezcc/Shihon). It has its own name, icon, package and signing key and is not an official Mihon release.
 
-## Download and install
+## Downloads
 
-Download **Shihon 1.0.1** from [Releases](https://github.com/conezcc/Shihon/releases): `Shihon-v1.0.1-arm64-v8a-release.apk`.
+Install packages from this repository's **Releases** page.
 
-- **Requirements**: Android 8.0 (API 26) or later, 64-bit ARM (arm64-v8a).
-- **Installation and updates**: install the APK. Subsequent official releases use the same signing certificate and support in-place updates.
-- **Integrity**: release assets include `SHA256SUMS.txt`.
+- Version `v1.0.12` (versionCode 14), Android 8.0+, arm64-v8a.
+- Release package: `InkLeaf-v1.0.12-arm64-v8a-release.apk`, application ID `app.inkleaf.reader`.
+- Debug package: `app.inkleaf.reader.dev` (Android debug certificate).
+- Verify APKs with the attached `SHA256SUMS.txt`.
+- The release uses this repository's own signing key and upgrades over later InkLeaf releases. It is independent from official Mihon, Shihon and Zhiben packages; export a backup before moving libraries.
 
-## Shihon additions
+## Features
 
-### Water-ripple page turns
+- Monochrome, high-contrast E-Ink UI with instant reader page turns, original page indicator, no menu transitions and no ghosting-prone settings animations.
+- Tap-zone hint respects its setting; volume keys turn pages globally on supported readers and paged lists (configurable and invertible in Reader settings).
+- Fixed paging on library, updates, history, browse, more, settings and chapter lists; next page starts at the first partially visible row. Home use one bottom-bar capsule; subpages use the same 104×48dp floating capsule with a 16dp end inset.
+- Stable extension-list scroll anchor after trusting plugins; local backup/restore retained. The standard WebDAV UI is temporarily hidden in this release and its scheduled jobs are cancelled.
+- Image brightness/contrast/gamma and offline text enhancement.
 
-Uses the native page-turn effect on iReader SmartOS 4+ devices with the required system interface. Choose slow, standard or fast. The effect follows reading direction and screen rotation. The setting appears only on supported devices.
+## Build
 
-### Image adjustments and text enhancement
+JDK 21, Android SDK Platform 37, Build Tools 37.0.0 and NDK 29.0.14206865 are required.
 
-- Adjust image brightness, contrast and gamma separately.
-- Detect text regions with the on-device PP-OCRv5 model and darken strokes with adjustable strength.
-- The model is bundled with the app. Pages are not uploaded, and text is neither recognized nor translated.
+```bash
+python3 scripts/check_translations.py
+./gradlew spotlessCheck testDebugUnitTest verifySqlDelightMigration
+./gradlew assembleRelease
+```
 
-### Chapter preprocessing
-
-Preprocessing generates text enhancement data for reuse while reading. Its queue is separate from the download queue and supports:
-
-- Processing all, unread, bookmarked or selected chapters.
-- Progress display, pause, resume, cancellation and retry of failed tasks.
-- Automatic processing when a download finishes or reading starts.
-- 1–8 processing threads, with 2 by default.
-- Removal of generated data.
-
-Open More → Settings → Reader → Image processing, enable “Use build data”, optionally enable automatic chapter processing, then adjust text enhancement. Generated data uses additional storage. Original images remain readable before processing finishes.
-
-### Paged reader settings
-
-| Feature | Description |
-| --- | --- |
-| Wide-page preview before zoom | Show the full image before zooming in. Set the delay from 0–3 seconds in 0.1-second steps; default 1.2 seconds. Returning to a previous page skips the preview. |
-| Region navigation | Taps and keys move through regions of the image before turning the page. Reverse region navigation can be enabled separately. Choose smooth movement or instant switching. |
-| Crop from current zoom | Save the current zoom position as the crop area. |
-| Page padding | Adjust horizontal and vertical padding separately. |
-| Disable swipe turns | Turn off swipe navigation while keeping pinch zoom. |
-
-These settings apply to the default paged reader.
-
-## Build and contribute
-
-Use **JDK 21**, the Android SDK and the included Gradle Wrapper. See the [build and release guide](docs/BUILDING.md).
-
-GitHub Actions checks the three languages, formatting, unit tests and database migrations on `main` pushes and pull requests, then builds a Release APK. Version tags such as `v1.0.0` trigger signing, certificate verification, SHA-256 checksums and a release draft.
-
-Submit [issues and suggestions](https://github.com/conezcc/Shihon/issues), or contribute code and translations. See [Contributing](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md) and [Privacy](docs/PRIVACY.md).
+See [docs/BUILDING.md](docs/BUILDING.md) for signing and GitHub Actions release setup. Unsigned release builds never fall back to the debug key.
 
 ## License
 
-[Apache License 2.0](LICENSE). Copyright and third-party notices are in [NOTICE](NOTICE); see the [model license](app/src/main/assets/text_enhancement/NOTICE.txt) for the text detector.
+[Apache License 2.0](LICENSE). Built with thanks to Mihon, Shihon and their contributors.

@@ -1,94 +1,72 @@
 <div align="center">
-<img src=".github/assets/shihon.svg" alt="Shihon" width="88" />
+<img src=".github/assets/inkleaf.svg" alt="InkLeaf" width="96" />
 
-# Mihon · 墨水屏定制版
+# 墨页 · InkLeaf
 
 **简体中文** · [English](README.en.md) · [日本語](README.ja.md)
 
-[![Build](https://github.com/conezcc/Shihon/actions/workflows/build.yml/badge.svg)](https://github.com/conezcc/Shihon/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/conezcc/Shihon)](https://github.com/conezcc/Shihon/releases)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-
+为墨水屏优化的 Android 漫画阅读器（基于 Mihon / Shihon），改了一下交互。
 </div>
 
-本分支恢复使用 [Mihon](https://github.com/mihonapp/mihon) 原版应用名、图标与包名 `app.mihon`，增加了全局墨水屏模式、WebDAV 备份同步、水波纹翻页、离线文字增强和大图分区阅读等功能。界面支持中文、英文和日文。
+InkLeaf（墨页）基于 [Mihon](https://github.com/mihonapp/mihon) / [Shihon](https://github.com/conezcc/Shihon) 修改，针对掌阅等墨水屏设备重新设计了阅读、书架、目录与设置体验。界面支持简体中文、繁體中文、English、日本語。
 
 ## 下载与安装
 
-本分支的定制版 APK 由本地构建产生，包名为 `app.mihon`（调试版 `app.mihon.dev`），使用当前独立发布签名。由于与官方 Mihon 同包名和不同签名，安装前需卸载官方 Mihon 及旧 `app.shihon.eink` 版本；数据不会自动迁移，请先导出备份文件。
+安装包发布在 GitHub 仓库的 **Releases** 页面：
 
-- **系统要求**：Android 8.0（API 26）及以上，64 位 ARM（arm64-v8a）。
-- **安装与更新**：后续定制版更新使用同一签名密钥，可覆盖升级。
-- **完整性校验**：交付目录提供 `SHA256SUMS.txt`。
+- **版本**：`v1.0.12`（versionCode 14）
+- **正式版**：`InkLeaf-v1.0.12-arm64-v8a-release.apk`，包名 `app.inkleaf.reader`
+- **调试版**：包名 `app.inkleaf.reader.dev`，使用 Android 调试证书
+- **系统要求**：Android 8.0 及以上，arm64-v8a
+- **安装**：使用本仓库独立发布密钥签名，后续版本可覆盖升级；与官方 Mihon、旧 Shihon / 纸本墨水屏包名不同，可并存但数据不互通，请先导出备份再迁移。
+- **校验**：每个 Release 附带 `SHA256SUMS.txt`，下载后请校验 APK 的 SHA-256。
 
-视频中使用的 **SmartOS 检测器 v1.2**：[下载 APK](https://github.com/conezcc/Shihon/raw/refs/heads/main/tools/SmartOSProbe/SmartOSProbe-v1.2-release.apk)。
+应用图标为 InkLeaf 自有的“墨页与新叶”图标，与官方 Mihon 无关联。
 
-## 新增与定制功能
+## 主要功能
 
-### 墨水屏模式（默认开启）
+### 墨水屏阅读体验
+- 全局墨水屏模式默认开启：纯白纸面、高对比度黑字、单色细线、直角卡片，去除波纹、淡入淡出和滚动动画。
+- 阅读页整页瞬切；两侧 30% 点按上一页/下一页，中间 40% 打开菜单；禁用单指滑动翻页，保留双指缩放。
+- 阅读页底部显示原版白色描边页码；阅读菜单只保留“阅读模式”和“设置”。
+- 阅读菜单显隐不播放动画；“点按区域提示”严格遵循设置，关闭时不再显示，开启时仅在进入阅读时显示一次。
+- 墨水屏设置页禁用横滑分页、尺寸动画和窗口调暗，降低残影。
+- 支持掌阅 SmartOS 4 及以上设备的原生水波纹翻页（可在阅读设置中关闭或调速）。
 
-阅读器、书架、作品详情和设置页面统一采用高对比度纸面风格：
+### 固定分页与硬件按键
+- 列表页使用固定分页控制器：下翻从第一个未完整显示的封面行开始，底部半截封面会在下一页完整显示；上翻按历史原路返回，按钮与上下滑手势共用同一份页序。
+- 手机墨水屏模式下，主页（书架、更新、历史、浏览、更多）统一由底部导航栏右侧的 104×48dp 胶囊控制当前列表分页；胶囊右侧留白 16dp，无页可翻时保持灰色禁用，不隐藏、不挤动导航项。
+- 浏览页的图源/插件/迁移与书架分类页只绑定当前内页分页；子页面（详情、设置、目录等）使用右下角同尺寸悬浮胶囊。
+- 音量键全局翻页：首次按下立即翻页，阅读器分页、WebToon、WebGPU 与所有带分页控制器的列表均可使用；开关和反转方向可在「更多 → 设置 → 阅读 → 导航」或阅读内「设置 → 通用」调整。
 
-- 阅读页默认整页瞬切；点击左侧 30% 上一页、右侧 30% 下一页、中间 40% 打开菜单，滑动翻页在墨水屏模式下关闭（双指缩放保留）。
-- 除翻页外的界面不做过程动画：顶栏、底栏、点按区域提示、页面切换、封面淡入和按钮点击波纹均即时呈现。
-- 掌阅 SmartOS 4 及以上设备保留原生水波纹翻页，并作为墨水屏模式下的翻页效果，默认开启，可调速或关闭。
-- 应用界面使用纯白纸面、黑色文字、单色细线和克制的直角卡片；阅读器底部恢复原版页码显示，菜单只保留“阅读模式”和“设置”入口，屏幕方向与裁剪在阅读设置中调整。阅读界面不显示上下悬浮胶囊，菜单显隐即时完成。
-- 书架、历史、更新、图源作品页（网格/列表）、更多和设置等列表页在墨水屏模式下进入固定分页模式，取消自由滚动和快速滚动条。手机墨水屏模式下，主页五个标签（书架、更新、历史、浏览、更多）统一使用底部导航栏右侧的分页胶囊，五个导航项重新排布，局部悬浮胶囊不再显示；右侧胶囊槽位固定保留，即便当前没有可翻页内容也保持灰色禁用状态，不隐藏、不让导航项来回变宽。浏览页的图源/插件/迁移以及书架的分类页只把底栏胶囊绑定到当前页列表。从主页打开的详情、设置等子页面仍使用右下角悬浮胶囊（无页可翻时隐藏）。手指上滑等于点“下”键去下一页，手指下滑等于点“上”键回上一页，短拖动不翻页；胶囊和手势共用同一份页序与历史。下翻记录当前页，上翻原路返回来时的上一页，列表滚动不使用平滑动画；下一页从第一个未完整显示的封面行开始，不再跳过底部半截封面。
-- 可在「更多 → 设置 → 外观 → 墨水屏」或阅读器设置中关闭。关闭后恢复原有主题、动画和页面样式。
+### 图源、目录与备份
+- 章节目录加入固定分页胶囊、上下滑翻页和可逆历史。
+- “插件”页信任未信任插件后保持滚动位置，不再跳到下一个未信任/未安装条目。
+- 支持完整本地备份与还原；还原备份后会刷新插件商店元数据并重新拉取可用插件。
+- 标准 WebDAV 备份入口在此版本**暂时隐藏**，启动时会取消历史排程任务；后续服务稳定后再开放。
 
-### 水波纹翻页
+### 图像调整
+- 图像亮度、对比度、Gamma 调整；离线 PP-OCRv5 风格文字增强、大图分区阅读与章节构建。
 
-在支持相应系统接口的 iReader SmartOS 4 及以上设备上，使用原生水波纹翻页。可选择慢、标准、快三档速度，方向随阅读方向和屏幕旋转调整。设置项仅在支持的设备上显示。
+## 从源码构建
 
-### WebDAV 备份同步
+需要 JDK 21、Android SDK Platform 37、Build Tools 37.0.0、NDK 29.0.14206865。
 
-> 当前本地构建版本已暂时隐藏 WebDAV 入口并取消其后台任务，以下功能待服务端/接口稳定后再开放。
+```bash
+python3 scripts/check_translations.py
+./gradlew spotlessCheck testDebugUnitTest verifySqlDelightMigration
+./gradlew assembleDebug
+./gradlew assembleRelease
+```
 
-在「更多 → 设置 → WebDAV 备份同步」中配置（也可从「数据与存储」进入）：
+Windows 使用 `python` 与 `gradlew.bat`。签名方式、环境变量、GitHub Actions 发布流程见 [docs/BUILDING.md](docs/BUILDING.md)。未配置签名时生成的 Release APK 为未签名包，不会回退到调试签名。
 
-- 服务器地址（支持 http/https）、用户名、密码和远程备份路径（默认 `Mihon/backup.tachibk`）。
-- 可测试连接、立即上传完整备份，或从 WebDAV 下载备份后选择还原内容。
-- 开启“自动同步到 WebDAV”后，按已有的“自动备份间隔”在后台定时上传；自动备份间隔关闭时不会自动同步。
-- 用户名和密码以本机私有偏好保存，不包含在备份文件中；自动备份使用 Basic Auth，HTTP 地址需确保网络可信。
+## 发布与贡献
 
-### 图像调整与文字增强
+- 每次代码修改递增 `versionName` 与 `versionCode`，并同步 README、CHANGELOG 和构建说明。
+- 发布标签需与 `versionName` 一致（例如 `v1.0.12`）；推送标签后 Release 工作流会校验、构建签名 APK、生成 SHA-256 并创建 **草稿 Release**，确认后再发布。
+- 问题反馈请使用 GitHub Issues，并附设备型号、系统版本、应用版本和复现步骤；请勿上传私人书库或账号信息。
 
-- 分别调整图像亮度、对比度和 Gamma。
-- 使用本机 PP-OCRv5 模型检测文字区域并加深笔画，增强强度可调。
-- 检测模型随应用提供，处理时无需上传页面。不识别或翻译文字。
+## 许可与致谢
 
-### 章节构建
-
-章节构建用于提前生成文字增强数据，阅读时复用。构建队列与下载队列独立，支持：
-
-- 构建全部、未读、书签或选中的章节。
-- 查看进度、暂停、继续、取消和重试失败任务。
-- 下载完成或开始阅读时自动构建。
-- 设置 1–8 个处理线程，默认 2 个。
-- 删除已构建数据。
-
-在「更多 → 设置 → 阅读器 → 图像处理」开启「使用构建数据」，按需开启「自动构建章节」，再调整文本增强强度。构建数据占用额外存储空间；未完成构建时仍可阅读原图。
-
-### 分页阅读设置
-
-| 功能 | 说明 |
-| --- | --- |
-| 横图放大前预览 | 先显示完整横图，再自动放大。停留时间为 0–3 秒，以 0.1 秒调整，默认 1.2 秒；返回上一页时跳过预览。 |
-| 分区阅读 | 点击或按键时，在图片内按区域移动，看完整图后再翻页。可独立开启反向分区阅读，并选择平滑移动或瞬间切换。 |
-| 按当前缩放范围裁切 | 将当前缩放位置保存为裁切范围。 |
-| 页面留白 | 分别调整水平和垂直留白。 |
-| 禁用滑动翻页 | 关闭滑动翻页，保留双指缩放。 |
-
-这些设置用于默认分页阅读器。
-
-## 构建与贡献
-
-项目使用 **JDK 21**、Android SDK 和仓库内的 Gradle Wrapper，详细步骤见 [构建与发布指南](docs/BUILDING.md)。
-
-GitHub Actions 会在推送 `main` 或提交 PR 时检查三语资源、代码格式、单元测试和数据库迁移，并生成 Release APK。版本标签（如 `v1.0.0`）触发签名构建、签名验证、SHA-256 校验文件和发布草稿。
-
-欢迎提交 [问题与建议](https://github.com/conezcc/Shihon/issues) 或代码、翻译 PR。参见 [贡献指南](CONTRIBUTING.md)、[行为准则](CODE_OF_CONDUCT.md) 和 [隐私说明](docs/PRIVACY.md)。
-
-## 许可
-
-采用 [Apache License 2.0](LICENSE)。版权与第三方声明见 [NOTICE](NOTICE)；文字检测模型声明见 [模型许可](app/src/main/assets/text_enhancement/NOTICE.txt)。
+本项目遵循 [Apache License 2.0](LICENSE)。基于 [Mihon](https://github.com/mihonapp/mihon) 与 [Shihon](https://github.com/conezcc/Shihon) 的源码修改；感谢原项目及社区贡献者。InkLeaf / 墨页为本地定制分支的新名称，不代表官方 Mihon 或 Shihon。

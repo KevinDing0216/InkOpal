@@ -1,11 +1,13 @@
-# 构建与发布 · Build and release
+# 构建与发布 · Build & Release
 
-## 环境 / Requirements
+## 环境要求
 
-- JDK 21 or newer is required by Metro; CI uses JDK 21. Bytecode target: 17.
-- Android SDK Platform 37 (`platforms;android-37.0` in sdkmanager), Build Tools 37.0.0, NDK 29.0.14206865.
-- Set `ANDROID_HOME` or `sdk.dir` in ignored `local.properties`.
-- Gradle 9.7.1 is selected by the committed wrapper; Python 3 validates translations.
+- JDK 21（Metro 要求；字节码目标 17）。
+- Android SDK Platform 37、Build Tools 37.0.0、NDK 29.0.14206865。
+- Gradle 9.7.1 由项目自带 wrapper 选择；Python 3 用于翻译完整性检查。
+- 配置 `ANDROID_HOME`，或在被忽略的 `local.properties` 中设置 `sdk.dir`。
+
+## 本地验证与构建
 
 ```bash
 python3 scripts/check_translations.py
@@ -14,51 +16,75 @@ python3 scripts/check_translations.py
 ./gradlew assembleRelease
 ```
 
-Windows: use `python` and `gradlew.bat`.
+Windows 下使用 `python` 和 `gradlew.bat`。
 
-Debug uses `app.mihon.dev` and the Android debug certificate. Release uses `app.mihon`, version `1.0.11`, version code `13`, R8 shrinking and arm64-v8a. Release output: `app/build/outputs/apk/release/Mihon-v1.0.11-arm64-v8a-release.apk`. Without release signing settings, APKs are unsigned; there is no fallback to debug signing.
+- Debug 包名：`app.inkleaf.reader.dev`，使用 Android 调试证书。
+- Release 包名：`app.inkleaf.reader`，版本名称来自 `app/build.gradle.kts`（当前 `1.0.12`，versionCode `14`），仅构建 `arm64-v8a`。
+- Release 输出：`app/build/outputs/apk/release/InkLeaf-v<versionName>-arm64-v8a-release.apk`。
+- 未配置发布签名时，Release APK 为未签名包，不会回退调试签名。
+- 默认不启用遥测或应用内更新检查。下载更新请使用本仓库 Releases。
+- **版本规则**：每次修改递增 `versionName` 和 `versionCode`，并同步 CHANGELOG、README、发布说明。
 
-默认不添加 `-Pinclude-telemetry` 或 `-Penable-updater`。正式包关闭遥测与应用内更新检查，下载更新请使用本仓库 Releases。发布版本及安装要求见各语言 README。
+## 本地签名
 
-## 本地签名 / Local signing
+发布密钥必须保存在仓库之外并单独备份，不要提交到 Git。推荐通过环境变量配置：
 
-Keep the release keystore outside the repository and back it up privately. Create an ignored `keystore.properties` in the repository root:
+- `INKLEAF_KEYSTORE_PATH`
+- `INKLEAF_STORE_PASSWORD`
+- `INKLEAF_KEY_ALIAS`
+- `INKLEAF_KEY_PASSWORD`
+
+旧的 `SHIHON_*` 环境变量名仍作为兼容回退支持。也可以在被 `.gitignore` 忽略的 `keystore.properties` 中配置：
 
 ```properties
-storeFile=C:/private/path/shihon-release.jks
+storeFile=C:/private/path/inkleaf-release.jks
 storePassword=YOUR_PRIVATE_PASSWORD
-keyAlias=shihon
+keyAlias=inkleaf
 keyPassword=YOUR_PRIVATE_PASSWORD
 ```
 
-Alternatively set these environment variables (they take precedence):
+构建后使用 Android Build Tools 校验：
 
-- `SHIHON_KEYSTORE_PATH`
-- `SHIHON_STORE_PASSWORD`
-- `SHIHON_KEY_ALIAS`
-- `SHIHON_KEY_PASSWORD`
+```bash
+apksigner verify --print-certs app/build/outputs/apk/release/InkLeaf-*-release.apk
+```
 
-Run `assembleRelease`. Verify the result with Android Build Tools `apksigner verify --verbose --print-certs <apk>`. Preserve the key for future upgrades.
+保留同一密钥，后续 InkLeaf 版本才能覆盖升级。更换包名或密钥后需要卸载旧包，请先导出备份。
 
-## GitHub Actions
+## GitHub Actions 发布
 
-**Build & Test** runs on `main` pushes, all PRs and manual dispatches. It checks all three release languages, formatting, unit tests and SQLDelight migrations, and uploads an unsigned Release APK, reports and R8 mappings. PRs do not receive signing secrets.
+### 1. 准备仓库
 
-For **Release**, set these repository Actions secrets:
+1. 在 GitHub 新建空仓库，然后把本地 `main` 分支和 `v1.0.12` 标签推送到你的仓库。
+2. 确认仓库中不包含 `keystore.properties`、`.jks`、`.tian` 凭据或本地 `deliverables/` 签名材料。
+3. 发布 APK 的说明见 `docs/RELEASE_NOTES.md`。
 
-| Secret | Value |
+### 2. 配置 Actions Secrets
+
+在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 添加：
+
+| Secret | 值 |
 | --- | --- |
-| `SHIHON_SIGNING_KEY` | Base64-encoded release keystore |
-| `SHIHON_STORE_PASSWORD` | Keystore password |
-| `SHIHON_KEY_ALIAS` | Signing alias |
-| `SHIHON_KEY_PASSWORD` | Key password |
+| `INKLEAF_SIGNING_KEY` | 发布 keystore 的 Base64 文本（单行，例如 `base64 -w0 keystore.jks`） |
+| `INKLEAF_STORE_PASSWORD` | keystore 密码 |
+| `INKLEAF_KEY_ALIAS` | 签名别名 |
+| `INKLEAF_KEY_PASSWORD` | 密钥密码 |
 
-Push a tag matching `versionName` (currently `v1.0.11`). The workflow checks the tag, runs verification, signs the APK, verifies its certificate, creates SHA-256 checksums and creates a **draft** GitHub Release. Review that draft before publishing. The temporary keystore is removed even on failure. Only the release job receives `contents: write` permission.
+Windows 可用 PowerShell 生成 Base64：`[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\private\release.jks'))`。
 
-For a retry, select the existing tag in the manual Release workflow. Existing draft assets can be replaced; a published release is not overwritten automatically.
+### 3. 推送标签生成草稿 Release
 
-## 日本語
+本地已创建带注释的 `v1.0.12` 标签；推送标签即可触发 Release 工作流：
 
-上記の環境を用意し、翻訳・形式・テスト・移行を検証してからビルドします。署名鍵はリポジトリ外に保管し、`keystore.properties` または環境変数で指定してください。鍵を設定しない Release ビルドは未署名です。
+```bash
+git push -u origin main
+git push origin v1.0.12
+```
 
-GitHub では通常のビルドと PR に署名鍵を渡しません。4 個のシークレットを設定し、バージョンと一致するタグを push すると、署名済み APK、SHA-256、Release 下書きを生成します。公開は下書きを確認してから行ってください。既に公開したリリースは自動で上書きしません。
+工作流会：校验标签与 `versionName` 一致 → 翻译检查 → 格式/单测/数据库迁移检查 → 解码临时签名密钥 → 构建签名 Release APK → 校验签名 → 生成 `SHA256SUMS.txt` → 创建 **draft** GitHub Release 并上传 APK 与校验文件。检查草稿内容后手动点击 **Publish release**。
+
+若重新运行：选择同一标签手动触发 Release；已有草稿资产可覆盖更新，已发布 Release 不会被自动覆盖。签名密钥在任务结束后删除（`if: always()`）。
+
+### 4. 不经过 Actions 的本地发布
+
+本地已生成签名 APK 和校验值。也可以在 GitHub 新建 Release，手工上传 `InkLeaf-v1.0.12-arm64-v8a-release.apk`、`SHA256SUMS.txt` 和发布说明。请不要上传 keystore、`keystore.properties` 或包含密码的说明文件。

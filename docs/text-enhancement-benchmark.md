@@ -1,6 +1,6 @@
 # Text enhancement benchmark
 
-Shihon's text enhancement deliberately detects text-like ink rather than
+InkLeaf's text enhancement deliberately detects text-like ink rather than
 recognizing text or trying to reconstruct speech balloons. The detector output
 is multiplied by source-pixel darkness and local contrast to produce a soft,
 strength-independent mask. The local contrast gate excludes uniform gray and
@@ -70,7 +70,7 @@ user screenshots better than 640, so 768 is the shipped setting.
 ONNX Runtime's CPU arena retained approximately 118 MB more process memory in
 the isolated 768-pixel test after repeated inference. Disabling the arena kept
 post-inference RSS near the session baseline (about 90 MB total in that test)
-and cost roughly 10–15% inference time. Shihon disables the arena and limits
+and cost roughly 10–15% inference time. InkLeaf disables the arena and limits
 the detector to two CPU threads.
 
 ## Shipped behavior
@@ -81,7 +81,7 @@ the detector to two CPU threads.
 - A small ALPHA_8 mask is cached by processed-image hash. Revisiting a page does
   not rerun inference.
 - Slider changes only alter overlay opacity and never reload the page.
-- At strength zero, Shihon does not copy the source, read the mask cache, load
+- At strength zero, InkLeaf does not copy the source, read the mask cache, load
   ONNX Runtime, run inference, or draw an overlay.
 - The distributed PP-OCRv5 model is Apache-2.0 licensed. Its source and checksum
   are recorded next to the asset in `app/src/main/assets/text_enhancement`.
