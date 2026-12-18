@@ -1,8 +1,11 @@
 package tachiyomi.presentation.core.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -14,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.LocalEinkMode
 import tachiyomi.presentation.core.util.drawVerticalScrollbar
+import tachiyomi.presentation.core.util.plus
 
 /**
  * LazyColumn with scrollbar.
@@ -33,24 +38,41 @@ fun ScrollbarLazyColumn(
 ) {
     val direction = LocalLayoutDirection.current
     val density = LocalDensity.current
-    val positionOffset = remember(contentPadding) {
-        with(density) { contentPadding.calculateEndPadding(direction).toPx() }
+    val einkMode = LocalEinkMode.current
+    val effectiveContentPadding = if (einkMode && !reverseLayout) {
+        contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
+    } else {
+        contentPadding
     }
-    LazyColumn(
-        modifier = modifier
-            .drawVerticalScrollbar(
+    val positionOffset = remember(effectiveContentPadding) {
+        with(density) { effectiveContentPadding.calculateEndPadding(direction).toPx() }
+    }
+    Box(modifier = modifier) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawVerticalScrollbar(
+                    state = state,
+                    reverseScrolling = reverseLayout,
+                    positionOffsetPx = positionOffset,
+                ),
+            state = state,
+            contentPadding = effectiveContentPadding,
+            reverseLayout = reverseLayout,
+            verticalArrangement = verticalArrangement,
+            horizontalAlignment = horizontalAlignment,
+            userScrollEnabled = userScrollEnabled,
+            content = content,
+        )
+        if (!reverseLayout) {
+            EinkScrollControls(
                 state = state,
-                reverseScrolling = reverseLayout,
-                positionOffsetPx = positionOffset,
-            ),
-        state = state,
-        contentPadding = contentPadding,
-        reverseLayout = reverseLayout,
-        verticalArrangement = verticalArrangement,
-        horizontalAlignment = horizontalAlignment,
-        userScrollEnabled = userScrollEnabled,
-        content = content,
-    )
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(EinkPageControlsMargin),
+            )
+        }
+    }
 }
 
 /**
@@ -68,20 +90,36 @@ fun FastScrollLazyColumn(
     userScrollEnabled: Boolean = true,
     content: LazyListScope.() -> Unit,
 ) {
-    VerticalFastScroller(
-        listState = state,
-        modifier = modifier,
-        topContentPadding = contentPadding.calculateTopPadding(),
-        endContentPadding = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
-    ) {
-        LazyColumn(
-            state = state,
-            contentPadding = contentPadding,
-            reverseLayout = reverseLayout,
-            verticalArrangement = verticalArrangement,
-            horizontalAlignment = horizontalAlignment,
-            userScrollEnabled = userScrollEnabled,
-            content = content,
-        )
+    val einkMode = LocalEinkMode.current
+    val effectiveContentPadding = if (einkMode && !reverseLayout) {
+        contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
+    } else {
+        contentPadding
+    }
+    Box(modifier = modifier) {
+        VerticalFastScroller(
+            listState = state,
+            modifier = Modifier.fillMaxSize(),
+            topContentPadding = effectiveContentPadding.calculateTopPadding(),
+            endContentPadding = effectiveContentPadding.calculateEndPadding(LocalLayoutDirection.current),
+        ) {
+            LazyColumn(
+                state = state,
+                contentPadding = effectiveContentPadding,
+                reverseLayout = reverseLayout,
+                verticalArrangement = verticalArrangement,
+                horizontalAlignment = horizontalAlignment,
+                userScrollEnabled = userScrollEnabled,
+                content = content,
+            )
+        }
+        if (!reverseLayout) {
+            EinkScrollControls(
+                state = state,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(EinkPageControlsMargin),
+            )
+        }
     }
 }

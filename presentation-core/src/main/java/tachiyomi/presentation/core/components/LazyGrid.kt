@@ -1,7 +1,10 @@
 package tachiyomi.presentation.core.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -9,10 +12,13 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.LocalEinkMode
+import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun FastScrollLazyVerticalGrid(
@@ -32,27 +38,43 @@ fun FastScrollLazyVerticalGrid(
     userScrollEnabled: Boolean = true,
     content: LazyGridScope.() -> Unit,
 ) {
-    VerticalGridFastScroller(
-        state = state,
-        columns = columns,
-        arrangement = horizontalArrangement,
-        contentPadding = contentPadding,
-        modifier = modifier,
-        thumbAllowed = thumbAllowed,
-        thumbColor = thumbColor,
-        topContentPadding = topContentPadding,
-        bottomContentPadding = bottomContentPadding,
-        endContentPadding = endContentPadding,
-    ) {
-        LazyVerticalGrid(
-            columns = columns,
+    val einkMode = LocalEinkMode.current
+    val effectiveContentPadding = if (einkMode && !reverseLayout) {
+        contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
+    } else {
+        contentPadding
+    }
+    Box(modifier = modifier) {
+        VerticalGridFastScroller(
             state = state,
-            contentPadding = contentPadding,
-            reverseLayout = reverseLayout,
-            verticalArrangement = verticalArrangement,
-            horizontalArrangement = horizontalArrangement,
-            userScrollEnabled = userScrollEnabled,
-            content = content,
-        )
+            columns = columns,
+            arrangement = horizontalArrangement,
+            contentPadding = effectiveContentPadding,
+            modifier = Modifier.fillMaxSize(),
+            thumbAllowed = thumbAllowed,
+            thumbColor = thumbColor,
+            topContentPadding = topContentPadding,
+            bottomContentPadding = bottomContentPadding,
+            endContentPadding = endContentPadding,
+        ) {
+            LazyVerticalGrid(
+                columns = columns,
+                state = state,
+                contentPadding = effectiveContentPadding,
+                reverseLayout = reverseLayout,
+                verticalArrangement = verticalArrangement,
+                horizontalArrangement = horizontalArrangement,
+                userScrollEnabled = userScrollEnabled,
+                content = content,
+            )
+        }
+        if (!reverseLayout) {
+            EinkScrollControls(
+                state = state,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(EinkPageControlsMargin),
+            )
+        }
     }
 }

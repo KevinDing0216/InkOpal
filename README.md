@@ -1,7 +1,7 @@
 <div align="center">
 <img src=".github/assets/shihon.svg" alt="Shihon" width="88" />
 
-# Shihon · 纸本
+# 纸本墨水屏 · Shihon E-Ink
 
 **简体中文** · [English](README.en.md) · [日本語](README.ja.md)
 
@@ -11,19 +11,19 @@
 
 </div>
 
-Shihon（紙本）是基于 [Mihon](https://github.com/mihonapp/mihon) 的 Android 漫画阅读器，增加了全局墨水屏模式、水波纹翻页、离线文字增强和大图分区阅读等功能。界面支持中文、英文和日文。
+纸本墨水屏（Shihon E-Ink）是基于 Shihon / [Mihon](https://github.com/mihonapp/mihon) 的 Android 漫画阅读器定制版，增加了全局墨水屏模式、WebDAV 备份同步、水波纹翻页、离线文字增强和大图分区阅读等功能。界面支持中文、英文和日文。
 
 ## 下载与安装
 
-从 [Releases](https://github.com/conezcc/Shihon/releases) 下载 **Shihon 1.0.1**：`Shihon-v1.0.1-arm64-v8a-release.apk`。
+本分支的定制版 APK 由本地构建产生，包名为 `app.shihon.eink`，使用独立的发布签名，可与官方 Shihon 同时安装；两者数据目录独立，可通过备份文件迁移。
 
 - **系统要求**：Android 8.0（API 26）及以上，64 位 ARM（arm64-v8a）。
-- **安装与更新**：安装 APK；后续正式版使用相同发布签名，可覆盖更新。
-- **完整性校验**：发布附件提供 `SHA256SUMS.txt`。
+- **安装与更新**：后续定制版更新使用同一签名密钥，可覆盖升级。
+- **完整性校验**：交付目录提供 `SHA256SUMS.txt`。
 
 视频中使用的 **SmartOS 检测器 v1.2**：[下载 APK](https://github.com/conezcc/Shihon/raw/refs/heads/main/tools/SmartOSProbe/SmartOSProbe-v1.2-release.apk)。
 
-## Shihon 新增功能
+## 新增与定制功能
 
 ### 墨水屏模式（默认开启）
 
@@ -33,6 +33,7 @@ Shihon（紙本）是基于 [Mihon](https://github.com/mihonapp/mihon) 的 Andro
 - 除翻页外的界面不做过程动画：顶栏、底栏、点按区域提示、页面切换、封面淡入和按钮点击波纹均即时呈现。
 - 掌阅 SmartOS 4 及以上设备保留原生水波纹翻页，并作为墨水屏模式下的翻页效果，默认开启，可调速或关闭。
 - 应用界面使用纯白纸面、黑色文字、单色细线和克制的直角卡片；阅读器底部仅保留页码细条，菜单只保留“阅读模式”和“设置”入口，屏幕方向与裁剪在阅读设置中调整。
+- 墨水屏模式下提供右下角上下悬浮胶囊：阅读页点上半部/下半部翻到上一页/下一页；书架、历史、更新、更多和设置等滚动页面点一次即可向上或向下整屏滚动，列表滚动不使用平滑动画。
 - 可在「更多 → 设置 → 外观 → 墨水屏」或阅读器设置中关闭。关闭后恢复原有主题、动画和页面样式。
 
 ### 水波纹翻页
@@ -41,9 +42,9 @@ Shihon（紙本）是基于 [Mihon](https://github.com/mihonapp/mihon) 的 Andro
 
 ### WebDAV 备份同步
 
-在「更多 → 设置 → 数据与存储 → WebDAV 备份同步」中配置：
+在「更多 → 设置 → WebDAV 备份同步」中配置（也可从「数据与存储」进入）：
 
-- 服务器地址（支持 http/https）、用户名、密码和远程备份路径（默认 `Shihon/backup.tachibk`）。
+- 服务器地址（支持 http/https）、用户名、密码和远程备份路径（默认 `Zhiben/backup.tachibk`）。
 - 可测试连接、立即上传完整备份，或从 WebDAV 下载备份后选择还原内容。
 - 开启“自动同步到 WebDAV”后，按已有的“自动备份间隔”在后台定时上传；自动备份间隔关闭时不会自动同步。
 - 用户名和密码以本机私有偏好保存，不包含在备份文件中；自动备份使用 Basic Auth，HTTP 地址需确保网络可信。

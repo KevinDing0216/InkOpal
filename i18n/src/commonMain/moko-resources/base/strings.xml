@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Shihon</string>
+    <string name="app_name">Shihon E-Ink</string>
 
     <!-- Generic strings -->
     <string name="on">On</string>
@@ -407,6 +407,10 @@
     <string name="pref_eink_mode_summary">Instant page turns, careful tap zones, and a high-contrast interface; native water ripple stays available on supported devices</string>
     <string name="pref_category_eink">E-ink</string>
     <string name="eink_nav">E-ink</string>
+    <string name="eink_control_previous_page">Previous page</string>
+    <string name="eink_control_next_page">Next page</string>
+    <string name="eink_control_scroll_up">Scroll up</string>
+    <string name="eink_control_scroll_down">Scroll down</string>
     <string name="page_transition_none">Off</string>
     <string name="page_transition_slide">Slide</string>
     <string name="page_transition_water_ripple">Water ripple</string>
@@ -659,6 +663,7 @@
     <string name="last_auto_backup_info">Last automatically backed up: %s</string>
     <string name="webdav_backup_sync">WebDAV backup sync</string>
     <string name="webdav_settings">WebDAV settings</string>
+    <string name="webdav_backup_sync_summary">Back up, restore, and automatically sync app data over WebDAV</string>
     <string name="webdav_settings_summary_configured">Server: %1$s</string>
     <string name="webdav_settings_summary_not_configured">Not configured</string>
     <string name="pref_webdav_server_url">Server URL</string>
@@ -666,7 +671,7 @@
     <string name="pref_webdav_username">Username (optional)</string>
     <string name="pref_webdav_password">Password (optional)</string>
     <string name="pref_webdav_remote_path">Remote path (including file name)</string>
-    <string name="pref_webdav_remote_path_hint">Shihon/backup.tachibk</string>
+    <string name="pref_webdav_remote_path_hint">Zhiben/backup.tachibk</string>
     <string name="webdav_auto_sync">Auto sync to WebDAV</string>
     <string name="webdav_auto_sync_summary">Uploads on the automatic backup interval; nothing is uploaded while that interval is off.</string>
     <string name="webdav_credentials_local_only">Username and password are stored only on this device and are excluded from backups.</string>

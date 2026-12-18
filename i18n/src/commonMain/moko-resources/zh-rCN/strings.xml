@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">纸本墨水屏</string>
     <string name="name">名称</string>
     <string name="categories">分类</string>
     <string name="manga">书架中的作品</string>
@@ -118,6 +119,10 @@
     <string name="pref_eink_mode_summary">无动画翻页、防误触的点击区域与高对比度界面；支持的掌阅设备可选水波纹</string>
     <string name="pref_category_eink">墨水屏</string>
     <string name="eink_nav">墨水屏</string>
+    <string name="eink_control_previous_page">上一页</string>
+    <string name="eink_control_next_page">下一页</string>
+    <string name="eink_control_scroll_up">向上滚动</string>
+    <string name="eink_control_scroll_down">向下滚动</string>
     <string name="page_transition_none">关闭</string>
     <string name="page_transition_slide">滑动</string>
     <string name="page_transition_water_ripple">水波纹</string>
@@ -773,6 +778,7 @@
     <string name="last_auto_backup_info">上次自动备份时间：%s</string>
     <string name="webdav_backup_sync">WebDAV 备份同步</string>
     <string name="webdav_settings">WebDAV 设置</string>
+    <string name="webdav_backup_sync_summary">通过 WebDAV 备份、还原和自动同步应用数据</string>
     <string name="webdav_settings_summary_configured">服务器：%1$s</string>
     <string name="webdav_settings_summary_not_configured">未配置</string>
     <string name="pref_webdav_server_url">服务器地址</string>
@@ -780,7 +786,7 @@
     <string name="pref_webdav_username">用户名（可选）</string>
     <string name="pref_webdav_password">密码（可选）</string>
     <string name="pref_webdav_remote_path">远程路径（含文件名）</string>
-    <string name="pref_webdav_remote_path_hint">Shihon/backup.tachibk</string>
+    <string name="pref_webdav_remote_path_hint">Zhiben/backup.tachibk</string>
     <string name="webdav_auto_sync">自动同步到 WebDAV</string>
     <string name="webdav_auto_sync_summary">按“自动备份间隔”定时上传；间隔关闭时不会自动同步</string>
     <string name="webdav_credentials_local_only">用户名和密码仅保存在本机，不包含在备份中</string>

@@ -10,6 +10,6 @@ data class WebDavConfig(
         get() = baseUrl.isNotBlank()
 
     companion object {
-        const val DEFAULT_REMOTE_PATH = "Shihon/backup.tachibk"
+        const val DEFAULT_REMOTE_PATH = "Zhiben/backup.tachibk"
     }
 }

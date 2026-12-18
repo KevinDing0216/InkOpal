@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">紙本 E-Ink</string>
     <string name="name">名前</string>
     <string name="categories">カテゴリー</string>
     <string name="manga">ライブラリの項目</string>
@@ -93,6 +94,10 @@
     <string name="pref_eink_mode_summary">アニメーションなしのページ送り、誤操作を防ぐタップ領域、高コントラストの画面。対応端末では波紋も利用可能</string>
     <string name="pref_category_eink">Eインク</string>
     <string name="eink_nav">Eインク</string>
+    <string name="eink_control_previous_page">前のページ</string>
+    <string name="eink_control_next_page">次のページ</string>
+    <string name="eink_control_scroll_up">上へスクロール</string>
+    <string name="eink_control_scroll_down">下へスクロール</string>
     <string name="pref_double_tap_anim_speed">ダブルタップアニメーション速度</string>
     <string name="pref_crop_borders">クロップボーダー</string>
     <string name="pref_custom_brightness">カスタムの明るさ</string>
@@ -721,6 +726,7 @@
     <string name="last_auto_backup_info">前回の自動バックアップ: %s</string>
     <string name="webdav_backup_sync">WebDAV バックアップ同期</string>
     <string name="webdav_settings">WebDAV 設定</string>
+    <string name="webdav_backup_sync_summary">WebDAV でアプリデータをバックアップ、復元、自動同期</string>
     <string name="webdav_settings_summary_configured">サーバー：%1$s</string>
     <string name="webdav_settings_summary_not_configured">未設定</string>
     <string name="pref_webdav_server_url">サーバー URL</string>
@@ -728,7 +734,7 @@
     <string name="pref_webdav_username">ユーザー名（任意）</string>
     <string name="pref_webdav_password">パスワード（任意）</string>
     <string name="pref_webdav_remote_path">リモートパス（ファイル名を含む）</string>
-    <string name="pref_webdav_remote_path_hint">Shihon/backup.tachibk</string>
+    <string name="pref_webdav_remote_path_hint">Zhiben/backup.tachibk</string>
     <string name="webdav_auto_sync">WebDAV に自動同期</string>
     <string name="webdav_auto_sync_summary">「自動バックアップ間隔」で定期アップロードします。間隔がオフのときは自動同期されません</string>
     <string name="webdav_credentials_local_only">ユーザー名とパスワードはこの端末にのみ保存され、バックアップには含まれません</string>

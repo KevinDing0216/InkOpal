@@ -9,9 +9,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,8 +33,15 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.relativeTimeSpanString
+import eu.kanade.tachiyomi.data.backup.create.BackupCreateJob
+import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreJob
 import eu.kanade.tachiyomi.data.backup.webdav.WebDavBackupJob
 import eu.kanade.tachiyomi.data.backup.webdav.toWebDavErrorMessage
+import eu.kanade.tachiyomi.util.storage.getUriCompat
+import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.system.workManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -45,6 +54,7 @@ import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
+import java.io.File
 
 class WebDavSettingsScreen : Screen() {
 
@@ -55,17 +65,20 @@ class WebDavSettingsScreen : Screen() {
         val backupPreferences = remember { context.appGraph.backupPreferences }
         val webDavClient = remember { context.appGraph.webDavClient }
 
-        val serverUrl by backupPreferences.webDavUrl.collectAsState()
-        val username by backupPreferences.webDavUsername.collectAsState()
-        val password by backupPreferences.webDavPassword.collectAsState()
-        val remotePath by backupPreferences.webDavRemotePath.collectAsState()
         val autoSync by backupPreferences.webDavAutoSync.collectAsState()
         val backupInterval by backupPreferences.backupInterval.collectAsState()
+        val lastSync by backupPreferences.lastWebDavSyncTimestamp.collectAsState()
 
+        var serverUrl by remember { mutableStateOf(backupPreferences.webDavUrl.get()) }
+        var username by remember { mutableStateOf(backupPreferences.webDavUsername.get()) }
+        var password by remember { mutableStateOf(backupPreferences.webDavPassword.get()) }
+        var remotePath by remember { mutableStateOf(backupPreferences.webDavRemotePath.get()) }
         var passwordVisible by remember { mutableStateOf(false) }
         var testing by remember { mutableStateOf(false) }
         var testMessage by remember { mutableStateOf<String?>(null) }
+        var restoring by remember { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
+        val configured = serverUrl.isNotBlank()
 
         LaunchedEffect(autoSync, backupInterval, serverUrl) {
             WebDavBackupJob.setupTask(context)
@@ -89,7 +102,10 @@ class WebDavSettingsScreen : Screen() {
             ) {
                 OutlinedTextField(
                     value = serverUrl,
-                    onValueChange = { backupPreferences.webDavUrl.set(it) },
+                    onValueChange = {
+                        serverUrl = it
+                        backupPreferences.webDavUrl.set(it)
+                    },
                     label = { Text(stringResource(MR.strings.pref_webdav_server_url)) },
                     placeholder = { Text(stringResource(MR.strings.pref_webdav_server_url_hint)) },
                     singleLine = true,
@@ -99,7 +115,10 @@ class WebDavSettingsScreen : Screen() {
 
                 OutlinedTextField(
                     value = username,
-                    onValueChange = { backupPreferences.webDavUsername.set(it) },
+                    onValueChange = {
+                        username = it
+                        backupPreferences.webDavUsername.set(it)
+                    },
                     label = { Text(stringResource(MR.strings.pref_webdav_username)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -107,7 +126,10 @@ class WebDavSettingsScreen : Screen() {
 
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { backupPreferences.webDavPassword.set(it) },
+                    onValueChange = {
+                        password = it
+                        backupPreferences.webDavPassword.set(it)
+                    },
                     label = { Text(stringResource(MR.strings.pref_webdav_password)) },
                     singleLine = true,
                     visualTransformation = if (passwordVisible) {
@@ -133,7 +155,10 @@ class WebDavSettingsScreen : Screen() {
 
                 OutlinedTextField(
                     value = remotePath,
-                    onValueChange = { backupPreferences.webDavRemotePath.set(it) },
+                    onValueChange = {
+                        remotePath = it
+                        backupPreferences.webDavRemotePath.set(it)
+                    },
                     label = { Text(stringResource(MR.strings.pref_webdav_remote_path)) },
                     placeholder = { Text(stringResource(MR.strings.pref_webdav_remote_path_hint)) },
                     singleLine = true,
@@ -194,6 +219,79 @@ class WebDavSettingsScreen : Screen() {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+
+                HorizontalDivider()
+
+                Text(
+                    text = if (lastSync > 0) {
+                        stringResource(MR.strings.webdav_last_sync, relativeTimeSpanString(lastSync))
+                    } else {
+                        stringResource(MR.strings.webdav_never_synced)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                Button(
+                    onClick = {
+                        if (
+                            BackupCreateJob.isManualJobRunning(context) ||
+                            BackupRestoreJob.isRunning(context.workManager) ||
+                            WebDavBackupJob.isRunning(context)
+                        ) {
+                            context.toast(MR.strings.webdav_job_running)
+                        } else {
+                            WebDavBackupJob.startNow(context)
+                            context.toast(MR.strings.webdav_backup_started)
+                        }
+                    },
+                    enabled = configured,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(MR.strings.webdav_backup_now))
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        if (restoring) return@OutlinedButton
+                        if (BackupRestoreJob.isRunning(context.workManager)) {
+                            context.toast(MR.strings.restore_in_progress)
+                            return@OutlinedButton
+                        }
+                        restoring = true
+                        scope.launch {
+                            val file = File(
+                                context.cacheDir,
+                                "webdav_restore_${System.currentTimeMillis()}.tachibk",
+                            )
+                            try {
+                                withIOContext {
+                                    webDavClient.download(backupPreferences.webDavConfig(), file)
+                                }
+                                restoring = false
+                                navigator.push(RestoreBackupScreen(file.getUriCompat(context).toString()))
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Throwable) {
+                                file.delete()
+                                restoring = false
+                                context.toast(e.toWebDavErrorMessage(context))
+                            }
+                        }
+                    },
+                    enabled = configured && !restoring,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        stringResource(
+                            if (restoring) {
+                                MR.strings.webdav_restore_downloading
+                            } else {
+                                MR.strings.webdav_restore_now
+                            },
+                        ),
+                    )
+                }
             }
         }
     }

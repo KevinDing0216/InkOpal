@@ -16,7 +16,7 @@ python3 scripts/check_translations.py
 
 Windows: use `python` and `gradlew.bat`.
 
-Debug uses `app.shihon.dev` and the Android debug certificate. Release uses `app.shihon`, version `1.0.1`, version code `3`, R8 shrinking and arm64-v8a. Release output: `app/build/outputs/apk/release/`. Without release signing settings, APKs are unsigned; there is no fallback to debug signing.
+Debug uses `app.shihon.eink.dev` and the Android debug certificate. Release uses `app.shihon.eink`, version `1.0.1`, version code `3`, R8 shrinking and arm64-v8a. Release output: `app/build/outputs/apk/release/Zhiben-Ink-v1.0.1-arm64-v8a-release.apk`. Without release signing settings, APKs are unsigned; there is no fallback to debug signing.
 
 默认不添加 `-Pinclude-telemetry` 或 `-Penable-updater`。正式包关闭遥测与应用内更新检查，下载更新请使用本仓库 Releases。发布版本及安装要求见各语言 README。
 

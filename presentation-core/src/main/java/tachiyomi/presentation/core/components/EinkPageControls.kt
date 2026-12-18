@@ -1,0 +1,203 @@
+package tachiyomi.presentation.core.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.ExpandLess
+import mihon.icons.materialsymbols.rounded.ExpandMore
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.LocalEinkMode
+import tachiyomi.presentation.core.util.clickableNoIndication
+
+private val ControlWidth = 104.dp
+private val ControlHeight = 48.dp
+internal val EinkPageControlsClearance = 64.dp
+internal val EinkPageControlsMargin = 16.dp
+
+/**
+ * Compact two-button pager for e-ink screens: an upper half for previous/up and a lower half for
+ * next/down, separated by a single hairline. It uses no ripple, scale or transition animation.
+ */
+@Composable
+fun EinkPageControls(
+    canGoUp: Boolean,
+    canGoDown: Boolean,
+    onGoUp: () -> Unit,
+    onGoDown: () -> Unit,
+    upContentDescription: String,
+    downContentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    if (!LocalEinkMode.current || (!canGoUp && !canGoDown)) return
+
+    Surface(
+        modifier = modifier
+            .width(ControlWidth)
+            .height(ControlHeight),
+        shape = RoundedCornerShape(percent = 50),
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+    ) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            EinkChevronButton(
+                icon = MaterialSymbols.Rounded.ExpandLess,
+                contentDescription = upContentDescription,
+                enabled = canGoUp,
+                onClick = onGoUp,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            )
+            Spacer(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(1.dp)
+                    .background(MaterialTheme.colorScheme.onSurface),
+            )
+            EinkChevronButton(
+                icon = MaterialSymbols.Rounded.ExpandMore,
+                contentDescription = downContentDescription,
+                enabled = canGoDown,
+                onClick = onGoDown,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EinkChevronButton(
+    icon: ImageVector,
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = if (enabled) Modifier.clickableNoIndication(onClick = onClick) else Modifier
+    Box(
+        modifier = modifier.then(interaction),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.32f),
+        )
+    }
+}
+
+@Composable
+fun EinkScrollControls(
+    state: LazyListState,
+    modifier: Modifier = Modifier,
+) {
+    val scope = rememberCoroutineScope()
+    EinkScrollControls(
+        canScrollUp = state.canScrollBackward,
+        canScrollDown = state.canScrollForward,
+        onScrollUp = {
+            scope.launch { state.scrollBy(-state.pageScrollDistance()) }
+        },
+        onScrollDown = {
+            scope.launch { state.scrollBy(state.pageScrollDistance()) }
+        },
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun EinkScrollControls(
+    state: LazyGridState,
+    modifier: Modifier = Modifier,
+) {
+    val scope = rememberCoroutineScope()
+    EinkScrollControls(
+        canScrollUp = state.canScrollBackward,
+        canScrollDown = state.canScrollForward,
+        onScrollUp = {
+            scope.launch { state.scrollBy(-state.pageScrollDistance()) }
+        },
+        onScrollDown = {
+            scope.launch { state.scrollBy(state.pageScrollDistance()) }
+        },
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun EinkScrollControls(
+    state: ScrollState,
+    modifier: Modifier = Modifier,
+) {
+    val scope = rememberCoroutineScope()
+    EinkScrollControls(
+        canScrollUp = state.canScrollBackward,
+        canScrollDown = state.canScrollForward,
+        onScrollUp = {
+            scope.launch { state.scrollBy(-state.viewportSize.toFloat()) }
+        },
+        onScrollDown = {
+            scope.launch { state.scrollBy(state.viewportSize.toFloat()) }
+        },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun EinkScrollControls(
+    canScrollUp: Boolean,
+    canScrollDown: Boolean,
+    onScrollUp: () -> Unit,
+    onScrollDown: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    EinkPageControls(
+        canGoUp = canScrollUp,
+        canGoDown = canScrollDown,
+        onGoUp = onScrollUp,
+        onGoDown = onScrollDown,
+        upContentDescription = stringResource(MR.strings.eink_control_scroll_up),
+        downContentDescription = stringResource(MR.strings.eink_control_scroll_down),
+        modifier = modifier,
+    )
+}
+
+private fun LazyListState.pageScrollDistance(): Float {
+    val info = layoutInfo
+    val visibleHeight = info.viewportEndOffset - info.viewportStartOffset
+    return (if (visibleHeight > 0) visibleHeight else info.viewportSize.height).toFloat()
+}
+
+private fun LazyGridState.pageScrollDistance(): Float {
+    val info = layoutInfo
+    val visibleHeight = info.viewportEndOffset - info.viewportStartOffset
+    return (if (visibleHeight > 0) visibleHeight else info.viewportSize.height).toFloat()
+}

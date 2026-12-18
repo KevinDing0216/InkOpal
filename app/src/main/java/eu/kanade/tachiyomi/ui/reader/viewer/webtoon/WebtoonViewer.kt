@@ -282,6 +282,20 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
     }
 
     /**
+     * Scrolls instantly to the previous screenful for the e-ink page controls.
+     */
+    fun moveToPrevious() {
+        recycler.scrollBy(0, -scrollDistance)
+    }
+
+    /**
+     * Scrolls instantly to the next screenful for the e-ink page controls.
+     */
+    fun moveToNext() {
+        recycler.scrollBy(0, scrollDistance)
+    }
+
+    /**
      * Scrolls up by [scrollDistance].
      */
     private fun scrollUp() {

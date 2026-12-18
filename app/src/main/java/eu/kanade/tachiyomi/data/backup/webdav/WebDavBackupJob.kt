@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.data.backup.webdav
 
 import android.content.Context
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -9,7 +11,6 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
-import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkerParameters
@@ -66,6 +67,12 @@ class WebDavBackupJob(private val context: Context, workerParams: WorkerParamete
                 notifier.showWebDavBackupError(context.stringResource(MR.strings.webdav_error_not_configured))
             }
             return Result.failure()
+        }
+        if (!context.isNetworkAvailable()) {
+            if (!isAutoBackup) {
+                notifier.showWebDavBackupError(context.stringResource(MR.strings.webdav_error_network))
+            }
+            return if (isAutoBackup) Result.retry() else Result.failure()
         }
 
         setForegroundSafely()
@@ -135,7 +142,6 @@ class WebDavBackupJob(private val context: Context, workerParams: WorkerParamete
                 .addTag(TAG_AUTO)
                 .setConstraints(
                     Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
                         .setRequiresBatteryNotLow(true)
                         .build(),
                 )
@@ -148,11 +154,6 @@ class WebDavBackupJob(private val context: Context, workerParams: WorkerParamete
         fun startNow(context: Context) {
             val request = OneTimeWorkRequestBuilder<WebDavBackupJob>()
                 .addTag(TAG_MANUAL)
-                .setConstraints(
-                    Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                        .build(),
-                )
                 .setInputData(workDataOf(IS_AUTO_BACKUP_KEY to false))
                 .build()
             context.workManager.enqueueUniqueWork(TAG_MANUAL, ExistingWorkPolicy.KEEP, request)
@@ -160,7 +161,14 @@ class WebDavBackupJob(private val context: Context, workerParams: WorkerParamete
     }
 }
 
-private suspend fun Throwable.shouldRetry(): Boolean {
+private fun Context.isNetworkAvailable(): Boolean {
+    val connectivityManager = getSystemService(ConnectivityManager::class.java) ?: return false
+    val network = connectivityManager.activeNetwork ?: return false
+    val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+    return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+}
+
+private fun Throwable.shouldRetry(): Boolean {
     return this is WebDavException &&
         (
             type == WebDavException.Type.NETWORK ||
