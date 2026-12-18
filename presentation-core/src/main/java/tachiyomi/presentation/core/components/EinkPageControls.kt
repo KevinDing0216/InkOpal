@@ -34,7 +34,7 @@ import tachiyomi.presentation.core.util.clickableNoIndication
 
 private val ControlWidth = 104.dp
 private val ControlHeight = 48.dp
-internal val EinkPageControlsClearance = 64.dp
+val EinkPageControlsClearance = 64.dp
 internal val EinkPageControlsMargin = 16.dp
 
 /**
@@ -124,10 +124,10 @@ fun EinkScrollControls(
         canScrollUp = state.canScrollBackward,
         canScrollDown = state.canScrollForward,
         onScrollUp = {
-            scope.launch { state.scrollBy(-state.pageScrollDistance()) }
+            scope.launch { state.scrollPageUp() }
         },
         onScrollDown = {
-            scope.launch { state.scrollBy(state.pageScrollDistance()) }
+            scope.launch { state.scrollPageDown() }
         },
         modifier = modifier,
     )
@@ -143,10 +143,10 @@ fun EinkScrollControls(
         canScrollUp = state.canScrollBackward,
         canScrollDown = state.canScrollForward,
         onScrollUp = {
-            scope.launch { state.scrollBy(-state.pageScrollDistance()) }
+            scope.launch { state.scrollPageUp() }
         },
         onScrollDown = {
-            scope.launch { state.scrollBy(state.pageScrollDistance()) }
+            scope.launch { state.scrollPageDown() }
         },
         modifier = modifier,
     )
@@ -196,8 +196,36 @@ private fun LazyListState.pageScrollDistance(): Float {
     return (if (visibleHeight > 0) visibleHeight else info.viewportSize.height).toFloat()
 }
 
+private suspend fun LazyListState.scrollPageUp() {
+    scrollBy(-pageScrollDistance())
+    if (firstVisibleItemScrollOffset > 0) {
+        scrollToItem(firstVisibleItemIndex, 0)
+    }
+}
+
+private suspend fun LazyListState.scrollPageDown() {
+    scrollBy(pageScrollDistance())
+    if (canScrollForward && firstVisibleItemScrollOffset > 0) {
+        scrollToItem(firstVisibleItemIndex, 0)
+    }
+}
+
 private fun LazyGridState.pageScrollDistance(): Float {
     val info = layoutInfo
     val visibleHeight = info.viewportEndOffset - info.viewportStartOffset
     return (if (visibleHeight > 0) visibleHeight else info.viewportSize.height).toFloat()
+}
+
+private suspend fun LazyGridState.scrollPageUp() {
+    scrollBy(-pageScrollDistance())
+    if (firstVisibleItemScrollOffset > 0) {
+        scrollToItem(firstVisibleItemIndex, 0)
+    }
+}
+
+private suspend fun LazyGridState.scrollPageDown() {
+    scrollBy(pageScrollDistance())
+    if (canScrollForward && firstVisibleItemScrollOffset > 0) {
+        scrollToItem(firstVisibleItemIndex, 0)
+    }
 }
