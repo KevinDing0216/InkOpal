@@ -1,7 +1,6 @@
 package tachiyomi.presentation.core.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
@@ -18,7 +17,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -119,15 +122,36 @@ fun EinkScrollControls(
     state: LazyListState,
     modifier: Modifier = Modifier,
 ) {
+    val backStack = remember(state) { mutableStateListOf<PageAnchor>() }
+    val forwardStack = remember(state) { mutableStateListOf<PageAnchor>() }
+    val paging = remember(state) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     EinkScrollControls(
-        canScrollUp = state.canScrollBackward,
-        canScrollDown = state.canScrollForward,
+        canScrollUp = backStack.isNotEmpty() || state.canScrollBackward,
+        canScrollDown = forwardStack.isNotEmpty() || state.canScrollForward,
         onScrollUp = {
-            scope.launch { state.scrollPageUp() }
+            if (!paging.value) {
+                paging.value = true
+                scope.launch {
+                    try {
+                        state.scrollToPreviousPage(backStack, forwardStack)
+                    } finally {
+                        paging.value = false
+                    }
+                }
+            }
         },
         onScrollDown = {
-            scope.launch { state.scrollPageDown() }
+            if (!paging.value) {
+                paging.value = true
+                scope.launch {
+                    try {
+                        state.scrollToNextPage(backStack, forwardStack)
+                    } finally {
+                        paging.value = false
+                    }
+                }
+            }
         },
         modifier = modifier,
     )
@@ -138,34 +162,36 @@ fun EinkScrollControls(
     state: LazyGridState,
     modifier: Modifier = Modifier,
 ) {
+    val backStack = remember(state) { mutableStateListOf<PageAnchor>() }
+    val forwardStack = remember(state) { mutableStateListOf<PageAnchor>() }
+    val paging = remember(state) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     EinkScrollControls(
-        canScrollUp = state.canScrollBackward,
-        canScrollDown = state.canScrollForward,
+        canScrollUp = backStack.isNotEmpty() || state.canScrollBackward,
+        canScrollDown = forwardStack.isNotEmpty() || state.canScrollForward,
         onScrollUp = {
-            scope.launch { state.scrollPageUp() }
+            if (!paging.value) {
+                paging.value = true
+                scope.launch {
+                    try {
+                        state.scrollToPreviousPage(backStack, forwardStack)
+                    } finally {
+                        paging.value = false
+                    }
+                }
+            }
         },
         onScrollDown = {
-            scope.launch { state.scrollPageDown() }
-        },
-        modifier = modifier,
-    )
-}
-
-@Composable
-fun EinkScrollControls(
-    state: ScrollState,
-    modifier: Modifier = Modifier,
-) {
-    val scope = rememberCoroutineScope()
-    EinkScrollControls(
-        canScrollUp = state.canScrollBackward,
-        canScrollDown = state.canScrollForward,
-        onScrollUp = {
-            scope.launch { state.scrollBy(-state.viewportSize.toFloat()) }
-        },
-        onScrollDown = {
-            scope.launch { state.scrollBy(state.viewportSize.toFloat()) }
+            if (!paging.value) {
+                paging.value = true
+                scope.launch {
+                    try {
+                        state.scrollToNextPage(backStack, forwardStack)
+                    } finally {
+                        paging.value = false
+                    }
+                }
+            }
         },
         modifier = modifier,
     )
@@ -190,23 +216,58 @@ private fun EinkScrollControls(
     )
 }
 
+private data class PageAnchor(val index: Int, val offset: Int)
+
+private fun LazyListState.currentPageAnchor() = PageAnchor(firstVisibleItemIndex, firstVisibleItemScrollOffset)
+
+private fun LazyGridState.currentPageAnchor() = PageAnchor(firstVisibleItemIndex, firstVisibleItemScrollOffset)
+
 private fun LazyListState.pageScrollDistance(): Float {
     val info = layoutInfo
     val visibleHeight = info.viewportEndOffset - info.viewportStartOffset
     return (if (visibleHeight > 0) visibleHeight else info.viewportSize.height).toFloat()
 }
 
-private suspend fun LazyListState.scrollPageUp() {
+private suspend fun LazyListState.scrollToPreviousPage(
+    backStack: SnapshotStateList<PageAnchor>,
+    forwardStack: SnapshotStateList<PageAnchor>,
+) {
+    val current = currentPageAnchor()
+    while (backStack.isNotEmpty()) {
+        val target = backStack.removeAt(backStack.lastIndex)
+        if (target == current || target.index !in 0 until layoutInfo.totalItemsCount) continue
+        forwardStack.add(current)
+        scrollToItem(target.index, target.offset)
+        return
+    }
+    if (!canScrollBackward) return
+    forwardStack.add(current)
     scrollBy(-pageScrollDistance())
     if (firstVisibleItemScrollOffset > 0) {
         scrollToItem(firstVisibleItemIndex, 0)
     }
 }
 
-private suspend fun LazyListState.scrollPageDown() {
+private suspend fun LazyListState.scrollToNextPage(
+    backStack: SnapshotStateList<PageAnchor>,
+    forwardStack: SnapshotStateList<PageAnchor>,
+) {
+    val current = currentPageAnchor()
+    while (forwardStack.isNotEmpty()) {
+        val target = forwardStack.removeAt(forwardStack.lastIndex)
+        if (target == current || target.index !in 0 until layoutInfo.totalItemsCount) continue
+        backStack.add(current)
+        scrollToItem(target.index, target.offset)
+        return
+    }
+    if (!canScrollForward) return
     scrollBy(pageScrollDistance())
     if (canScrollForward && firstVisibleItemScrollOffset > 0) {
         scrollToItem(firstVisibleItemIndex, 0)
+    }
+    val next = currentPageAnchor()
+    if (next != current) {
+        backStack.add(current)
     }
 }
 
@@ -216,16 +277,45 @@ private fun LazyGridState.pageScrollDistance(): Float {
     return (if (visibleHeight > 0) visibleHeight else info.viewportSize.height).toFloat()
 }
 
-private suspend fun LazyGridState.scrollPageUp() {
+private suspend fun LazyGridState.scrollToPreviousPage(
+    backStack: SnapshotStateList<PageAnchor>,
+    forwardStack: SnapshotStateList<PageAnchor>,
+) {
+    val current = currentPageAnchor()
+    while (backStack.isNotEmpty()) {
+        val target = backStack.removeAt(backStack.lastIndex)
+        if (target == current || target.index !in 0 until layoutInfo.totalItemsCount) continue
+        forwardStack.add(current)
+        scrollToItem(target.index, target.offset)
+        return
+    }
+    if (!canScrollBackward) return
+    forwardStack.add(current)
     scrollBy(-pageScrollDistance())
     if (firstVisibleItemScrollOffset > 0) {
         scrollToItem(firstVisibleItemIndex, 0)
     }
 }
 
-private suspend fun LazyGridState.scrollPageDown() {
+private suspend fun LazyGridState.scrollToNextPage(
+    backStack: SnapshotStateList<PageAnchor>,
+    forwardStack: SnapshotStateList<PageAnchor>,
+) {
+    val current = currentPageAnchor()
+    while (forwardStack.isNotEmpty()) {
+        val target = forwardStack.removeAt(forwardStack.lastIndex)
+        if (target == current || target.index !in 0 until layoutInfo.totalItemsCount) continue
+        backStack.add(current)
+        scrollToItem(target.index, target.offset)
+        return
+    }
+    if (!canScrollForward) return
     scrollBy(pageScrollDistance())
     if (canScrollForward && firstVisibleItemScrollOffset > 0) {
         scrollToItem(firstVisibleItemIndex, 0)
+    }
+    val next = currentPageAnchor()
+    if (next != current) {
+        backStack.add(current)
     }
 }

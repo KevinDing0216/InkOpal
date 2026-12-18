@@ -137,6 +137,7 @@ object SettingsMainScreen : Screen() {
                     LazyColumn(
                         state = state,
                         contentPadding = adjustedContentPadding,
+                        userScrollEnabled = !einkMode,
                     ) {
                         itemsIndexed(
                             items = items,

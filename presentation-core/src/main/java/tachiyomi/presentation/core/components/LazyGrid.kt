@@ -39,34 +39,49 @@ fun FastScrollLazyVerticalGrid(
     content: LazyGridScope.() -> Unit,
 ) {
     val einkMode = LocalEinkMode.current
-    val effectiveContentPadding = if (einkMode && !reverseLayout) {
+    val lockedPaging = einkMode && !reverseLayout
+    val effectiveContentPadding = if (lockedPaging) {
         contentPadding + PaddingValues(bottom = EinkPageControlsClearance)
     } else {
         contentPadding
     }
     Box(modifier = modifier) {
-        VerticalGridFastScroller(
-            state = state,
-            columns = columns,
-            arrangement = horizontalArrangement,
-            contentPadding = effectiveContentPadding,
-            modifier = Modifier.fillMaxSize(),
-            thumbAllowed = thumbAllowed,
-            thumbColor = thumbColor,
-            topContentPadding = topContentPadding,
-            bottomContentPadding = bottomContentPadding,
-            endContentPadding = endContentPadding,
-        ) {
+        if (lockedPaging) {
             LazyVerticalGrid(
+                modifier = Modifier.fillMaxSize(),
                 columns = columns,
                 state = state,
                 contentPadding = effectiveContentPadding,
                 reverseLayout = reverseLayout,
                 verticalArrangement = verticalArrangement,
                 horizontalArrangement = horizontalArrangement,
-                userScrollEnabled = userScrollEnabled,
+                userScrollEnabled = false,
                 content = content,
             )
+        } else {
+            VerticalGridFastScroller(
+                state = state,
+                columns = columns,
+                arrangement = horizontalArrangement,
+                contentPadding = effectiveContentPadding,
+                modifier = Modifier.fillMaxSize(),
+                thumbAllowed = thumbAllowed,
+                thumbColor = thumbColor,
+                topContentPadding = topContentPadding,
+                bottomContentPadding = bottomContentPadding,
+                endContentPadding = endContentPadding,
+            ) {
+                LazyVerticalGrid(
+                    columns = columns,
+                    state = state,
+                    contentPadding = effectiveContentPadding,
+                    reverseLayout = reverseLayout,
+                    verticalArrangement = verticalArrangement,
+                    horizontalArrangement = horizontalArrangement,
+                    userScrollEnabled = userScrollEnabled,
+                    content = content,
+                )
+            }
         }
         if (!reverseLayout) {
             EinkScrollControls(

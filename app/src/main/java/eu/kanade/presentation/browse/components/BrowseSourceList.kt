@@ -15,6 +15,7 @@ import eu.kanade.presentation.library.components.MangaListItem
 import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaCover
+import tachiyomi.presentation.core.theme.LocalEinkMode
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -25,9 +26,11 @@ fun BrowseSourceList(
     onMangaLongClick: (Manga) -> Unit,
     state: LazyListState = rememberLazyListState(),
 ) {
+    val einkMode = LocalEinkMode.current
     LazyColumn(
         state = state,
         contentPadding = contentPadding + PaddingValues(vertical = 8.dp),
+        userScrollEnabled = !einkMode,
     ) {
         item {
             if (mangaList.loadState.prepend is LoadState.Loading) {

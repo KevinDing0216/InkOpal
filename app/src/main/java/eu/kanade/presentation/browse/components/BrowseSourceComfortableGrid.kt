@@ -18,6 +18,7 @@ import eu.kanade.presentation.library.components.MangaComfortableGridItem
 import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaCover
+import tachiyomi.presentation.core.theme.LocalEinkMode
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -29,12 +30,14 @@ fun BrowseSourceComfortableGrid(
     onMangaLongClick: (Manga) -> Unit,
     state: LazyGridState = rememberLazyGridState(),
 ) {
+    val einkMode = LocalEinkMode.current
     LazyVerticalGrid(
         columns = columns,
         state = state,
         contentPadding = contentPadding + PaddingValues(8.dp),
         verticalArrangement = Arrangement.spacedBy(CommonMangaItemDefaults.GridVerticalSpacer),
         horizontalArrangement = Arrangement.spacedBy(CommonMangaItemDefaults.GridHorizontalSpacer),
+        userScrollEnabled = !einkMode,
     ) {
         if (mangaList.loadState.prepend is LoadState.Loading) {
             item(span = { GridItemSpan(maxLineSpan) }) {
