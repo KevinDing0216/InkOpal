@@ -1536,12 +1536,13 @@ open class WebGpuViewer(
      */
     override fun handleKeyEvent(event: KeyEvent): Boolean {
         val isUp = event.action == KeyEvent.ACTION_UP
+        val isDown = event.action == KeyEvent.ACTION_DOWN
         val ctrlPressed = event.metaState.and(KeyEvent.META_CTRL_ON) > 0
         when (event.keyCode) {
             KeyEvent.KEYCODE_VOLUME_DOWN -> {
                 if (!config.volumeKeysEnabled || activity.viewModel.state.value.menuVisible) {
                     return false
-                } else if (isUp) {
+                } else if (isDown && event.repeatCount == 0) {
                     if (!config.volumeKeysInverted.xor(isReversed)) moveDown() else moveUp()
                 }
             }
@@ -1549,7 +1550,7 @@ open class WebGpuViewer(
             KeyEvent.KEYCODE_VOLUME_UP -> {
                 if (!config.volumeKeysEnabled || activity.viewModel.state.value.menuVisible) {
                     return false
-                } else if (isUp) {
+                } else if (isDown && event.repeatCount == 0) {
                     if (!config.volumeKeysInverted.xor(isReversed)) moveUp() else moveDown()
                 }
             }

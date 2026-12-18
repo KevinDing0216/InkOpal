@@ -675,6 +675,9 @@
     <string name="webdav_auto_sync">Auto sync to WebDAV</string>
     <string name="webdav_auto_sync_summary">Uploads on the automatic backup interval; nothing is uploaded while that interval is off.</string>
     <string name="webdav_credentials_local_only">Username and password are stored only on this device and are excluded from backups.</string>
+    <string name="webdav_save_settings">Save WebDAV settings</string>
+    <string name="webdav_settings_saved">WebDAV settings saved</string>
+    <string name="webdav_uploading_backup">Creating and uploading backup…</string>
     <string name="webdav_test_connection">Test connection</string>
     <string name="webdav_testing_connection">Testing connection…</string>
     <string name="webdav_connection_success">Connection successful</string>

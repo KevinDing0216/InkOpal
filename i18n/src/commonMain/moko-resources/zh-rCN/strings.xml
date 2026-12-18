@@ -789,6 +789,9 @@
     <string name="webdav_auto_sync">自动同步到 WebDAV</string>
     <string name="webdav_auto_sync_summary">按“自动备份间隔”定时上传；间隔关闭时不会自动同步</string>
     <string name="webdav_credentials_local_only">用户名和密码仅保存在本机，不包含在备份中</string>
+    <string name="webdav_save_settings">保存 WebDAV 设置</string>
+    <string name="webdav_settings_saved">WebDAV 设置已保存</string>
+    <string name="webdav_uploading_backup">正在生成并上传备份…</string>
     <string name="webdav_test_connection">测试连接</string>
     <string name="webdav_testing_connection">正在测试连接…</string>
     <string name="webdav_connection_success">连接成功</string>

@@ -64,6 +64,7 @@ class WebDavSettingsScreen : Screen() {
         val navigator = LocalNavigator.currentOrThrow
         val backupPreferences = remember { context.appGraph.backupPreferences }
         val webDavClient = remember { context.appGraph.webDavClient }
+        val manualUploader = remember { context.appGraph.webDavManualUploader }
 
         val autoSync by backupPreferences.webDavAutoSync.collectAsState()
         val backupInterval by backupPreferences.backupInterval.collectAsState()
@@ -75,10 +76,25 @@ class WebDavSettingsScreen : Screen() {
         var remotePath by remember { mutableStateOf(backupPreferences.webDavRemotePath.get()) }
         var passwordVisible by remember { mutableStateOf(false) }
         var testing by remember { mutableStateOf(false) }
+        var uploading by remember { mutableStateOf(false) }
         var testMessage by remember { mutableStateOf<String?>(null) }
         var restoring by remember { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
         val configured = serverUrl.isNotBlank()
+
+        fun persistSettings() {
+            serverUrl = serverUrl.trim()
+            username = username.trim()
+            remotePath = remotePath.trim()
+            if (remotePath.isBlank()) {
+                remotePath = backupPreferences.webDavRemotePath.defaultValue()
+            }
+            backupPreferences.webDavUrl.set(serverUrl)
+            backupPreferences.webDavUsername.set(username)
+            backupPreferences.webDavPassword.set(password)
+            backupPreferences.webDavRemotePath.set(remotePath)
+            WebDavBackupJob.setupTask(context)
+        }
 
         LaunchedEffect(autoSync, backupInterval, serverUrl) {
             WebDavBackupJob.setupTask(context)
@@ -104,7 +120,6 @@ class WebDavSettingsScreen : Screen() {
                     value = serverUrl,
                     onValueChange = {
                         serverUrl = it
-                        backupPreferences.webDavUrl.set(it)
                     },
                     label = { Text(stringResource(MR.strings.pref_webdav_server_url)) },
                     placeholder = { Text(stringResource(MR.strings.pref_webdav_server_url_hint)) },
@@ -117,7 +132,6 @@ class WebDavSettingsScreen : Screen() {
                     value = username,
                     onValueChange = {
                         username = it
-                        backupPreferences.webDavUsername.set(it)
                     },
                     label = { Text(stringResource(MR.strings.pref_webdav_username)) },
                     singleLine = true,
@@ -128,7 +142,6 @@ class WebDavSettingsScreen : Screen() {
                     value = password,
                     onValueChange = {
                         password = it
-                        backupPreferences.webDavPassword.set(it)
                     },
                     label = { Text(stringResource(MR.strings.pref_webdav_password)) },
                     singleLine = true,
@@ -157,7 +170,6 @@ class WebDavSettingsScreen : Screen() {
                     value = remotePath,
                     onValueChange = {
                         remotePath = it
-                        backupPreferences.webDavRemotePath.set(it)
                     },
                     label = { Text(stringResource(MR.strings.pref_webdav_remote_path)) },
                     placeholder = { Text(stringResource(MR.strings.pref_webdav_remote_path_hint)) },
@@ -173,7 +185,19 @@ class WebDavSettingsScreen : Screen() {
 
                 Button(
                     onClick = {
-                        if (testing) return@Button
+                        persistSettings()
+                        testMessage = context.stringResource(MR.strings.webdav_settings_saved)
+                        context.toast(MR.strings.webdav_settings_saved)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(MR.strings.webdav_save_settings))
+                }
+
+                Button(
+                    onClick = {
+                        if (testing || uploading) return@Button
+                        persistSettings()
                         testing = true
                         testMessage = null
                         scope.launch {
@@ -189,7 +213,7 @@ class WebDavSettingsScreen : Screen() {
                             }
                         }
                     },
-                    enabled = !testing,
+                    enabled = !testing && !uploading,
                 ) {
                     Text(
                         stringResource(
@@ -235,29 +259,59 @@ class WebDavSettingsScreen : Screen() {
                 Button(
                     onClick = {
                         if (
+                            uploading ||
                             BackupCreateJob.isManualJobRunning(context) ||
                             BackupRestoreJob.isRunning(context.workManager) ||
                             WebDavBackupJob.isRunning(context)
                         ) {
                             context.toast(MR.strings.webdav_job_running)
                         } else {
-                            WebDavBackupJob.startNow(context)
-                            context.toast(MR.strings.webdav_backup_started)
+                            persistSettings()
+                            uploading = true
+                            testMessage = null
+                            scope.launch {
+                                val result = try {
+                                    withIOContext { manualUploader.upload() }
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Throwable) {
+                                    Result.failure(e)
+                                }
+                                uploading = false
+                                result.onSuccess {
+                                    val message = context.stringResource(MR.strings.webdav_backup_complete)
+                                    testMessage = message
+                                    context.toast(message)
+                                }.onFailure { error ->
+                                    val message = error.toWebDavErrorMessage(context)
+                                    testMessage = message
+                                    context.toast(message)
+                                }
+                            }
                         }
                     },
-                    enabled = configured,
+                    enabled = configured && !uploading,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(stringResource(MR.strings.webdav_backup_now))
+                    Text(
+                        stringResource(
+                            if (uploading) {
+                                MR.strings.webdav_uploading_backup
+                            } else {
+                                MR.strings.webdav_backup_now
+                            },
+                        ),
+                    )
                 }
 
                 OutlinedButton(
                     onClick = {
-                        if (restoring) return@OutlinedButton
+                        if (restoring || uploading) return@OutlinedButton
                         if (BackupRestoreJob.isRunning(context.workManager)) {
                             context.toast(MR.strings.restore_in_progress)
                             return@OutlinedButton
                         }
+                        persistSettings()
                         restoring = true
                         scope.launch {
                             val file = File(
@@ -279,7 +333,7 @@ class WebDavSettingsScreen : Screen() {
                             }
                         }
                     },
-                    enabled = configured && !restoring,
+                    enabled = configured && !restoring && !uploading,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(

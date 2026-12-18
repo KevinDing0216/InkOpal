@@ -288,12 +288,14 @@ object SettingsDataScreen : SearchableSettings {
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
         val webDavClient = remember { context.appGraph.webDavClient }
+        val manualUploader = remember { context.appGraph.webDavManualUploader }
 
         val serverUrl by backupPreferences.webDavUrl.collectAsState()
         val autoSync by backupPreferences.webDavAutoSync.collectAsState()
         val backupInterval by backupPreferences.backupInterval.collectAsState()
         val lastSync by backupPreferences.lastWebDavSyncTimestamp.collectAsState()
         var restoring by remember { mutableStateOf(false) }
+        var uploading by remember { mutableStateOf(false) }
         val configured = serverUrl.isNotBlank()
 
         LaunchedEffect(autoSync, backupInterval, serverUrl) {
@@ -320,18 +322,38 @@ object SettingsDataScreen : SearchableSettings {
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.webdav_backup_now),
-                    subtitle = stringResource(MR.strings.webdav_backup_now_summary),
-                    enabled = configured,
+                    subtitle = if (uploading) {
+                        stringResource(MR.strings.webdav_uploading_backup)
+                    } else {
+                        stringResource(MR.strings.webdav_backup_now_summary)
+                    },
+                    enabled = configured && !uploading,
                     onClick = {
-                        if (
-                            BackupCreateJob.isManualJobRunning(context) ||
-                            BackupRestoreJob.isRunning(context.workManager) ||
-                            WebDavBackupJob.isRunning(context)
-                        ) {
-                            context.toast(MR.strings.webdav_job_running)
-                        } else {
-                            WebDavBackupJob.startNow(context)
-                            context.toast(MR.strings.webdav_backup_started)
+                        if (!uploading) {
+                            if (
+                                BackupCreateJob.isManualJobRunning(context) ||
+                                BackupRestoreJob.isRunning(context.workManager) ||
+                                WebDavBackupJob.isRunning(context)
+                            ) {
+                                context.toast(MR.strings.webdav_job_running)
+                            } else {
+                                uploading = true
+                                scope.launch {
+                                    val result = try {
+                                        withIOContext { manualUploader.upload() }
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Throwable) {
+                                        Result.failure(e)
+                                    }
+                                    uploading = false
+                                    result.onSuccess {
+                                        context.toast(MR.strings.webdav_backup_complete)
+                                    }.onFailure { error ->
+                                        context.toast(error.toWebDavErrorMessage(context))
+                                    }
+                                }
+                            }
                         }
                     },
                 ),

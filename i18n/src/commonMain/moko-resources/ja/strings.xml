@@ -737,6 +737,9 @@
     <string name="webdav_auto_sync">WebDAV に自動同期</string>
     <string name="webdav_auto_sync_summary">「自動バックアップ間隔」で定期アップロードします。間隔がオフのときは自動同期されません</string>
     <string name="webdav_credentials_local_only">ユーザー名とパスワードはこの端末にのみ保存され、バックアップには含まれません</string>
+    <string name="webdav_save_settings">WebDAV 設定を保存</string>
+    <string name="webdav_settings_saved">WebDAV 設定を保存しました</string>
+    <string name="webdav_uploading_backup">バックアップを作成してアップロード中…</string>
     <string name="webdav_test_connection">接続テスト</string>
     <string name="webdav_testing_connection">接続をテスト中…</string>
     <string name="webdav_connection_success">接続に成功しました</string>

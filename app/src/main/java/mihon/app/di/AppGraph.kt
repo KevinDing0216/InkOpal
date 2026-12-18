@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.data.backup.create.BackupCreateJob
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreJob
 import eu.kanade.tachiyomi.data.backup.webdav.WebDavBackupJob
 import eu.kanade.tachiyomi.data.backup.webdav.WebDavClient
+import eu.kanade.tachiyomi.data.backup.webdav.WebDavManualUploader
 import eu.kanade.tachiyomi.data.cache.ChapterCache
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.download.DownloadJob
@@ -89,6 +90,7 @@ interface AppGraph : ViewModelGraph {
     val trackPreferences: TrackPreferences
     val backupPreferences: BackupPreferences
     val webDavClient: WebDavClient
+    val webDavManualUploader: WebDavManualUploader
     val storagePreferences: StoragePreferences
     val privacyPreferences: PrivacyPreferences
     val securityPreferences: SecurityPreferences

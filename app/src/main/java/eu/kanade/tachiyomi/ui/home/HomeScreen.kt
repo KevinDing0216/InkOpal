@@ -367,13 +367,11 @@ object HomeScreen : Screen() {
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .width(92.dp),
+                        .width(120.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     EinkScrollControls(
                         pager = pager,
-                        controlWidth = 88.dp,
-                        controlHeight = 44.dp,
                         alwaysVisible = true,
                     )
                 }
