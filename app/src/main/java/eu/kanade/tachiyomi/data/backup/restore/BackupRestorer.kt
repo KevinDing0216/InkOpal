@@ -17,12 +17,14 @@ import eu.kanade.tachiyomi.data.backup.restore.restorers.ExtensionStoreRestorer
 import eu.kanade.tachiyomi.data.backup.restore.restorers.MangaRestorer
 import eu.kanade.tachiyomi.data.backup.restore.restorers.PreferenceRestorer
 import eu.kanade.tachiyomi.data.download.DownloadCache
+import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.util.system.createFileInCacheDir
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import mihon.domain.extension.interactor.UpdateExtensionStores
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.Database
@@ -47,6 +49,8 @@ class BackupRestorer(
     private val categoriesRestorer: CategoriesRestorer,
     private val preferenceRestorer: PreferenceRestorer,
     private val extensionStoreRestorer: ExtensionStoreRestorer,
+    private val updateExtensionStores: UpdateExtensionStores,
+    private val extensionManager: ExtensionManager,
     private val mangaRestorer: MangaRestorer,
     private val backupDecoder: BackupDecoder,
 ) {
@@ -133,6 +137,22 @@ class BackupRestorer(
             }
 
             // TODO: optionally trigger online library + tracker update
+        }
+
+        // Restored stores are only written to the database during the restore above. Refresh
+        // their metadata and reload the available extensions so every restored store is visible
+        // without restarting the app or manually refreshing the extension stores screen.
+        if (options.extensionStores && backup.backupExtensionStores.isNotEmpty()) {
+            try {
+                updateExtensionStores()
+            } catch (e: Exception) {
+                logcat(LogPriority.WARN, e) { "Failed to refresh restored extension stores" }
+            }
+            try {
+                extensionManager.findAvailableExtensions()
+            } catch (e: Exception) {
+                logcat(LogPriority.WARN, e) { "Failed to reload available extensions after restore" }
+            }
         }
     }
 

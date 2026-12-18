@@ -6,20 +6,29 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
@@ -38,7 +47,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -278,56 +289,91 @@ object HomeScreen : Screen() {
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
         val pager = host.pager
-        NavigationBar {
-            TABS.fastForEach { tab ->
-                val selected = tabNavigator.current::class == tab::class
-                NavigationBarItem(
-                    selected = selected,
-                    onClick = {
-                        if (!selected) {
-                            tabNavigator.current = tab
-                        } else {
-                            scope.launch { tab.onReselect(navigator) }
-                        }
-                    },
-                    icon = {
-                        val badge = tabBadge(tab)
-                        if (badge != null) {
-                            BadgedBox(badge = { badge() }) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .height(80.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TABS.fastForEach { tab ->
+                    val selected = tabNavigator.current::class == tab::class
+                    val contentColor = if (selected) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable(
+                                role = Role.Tab,
+                                onClick = {
+                                    if (!selected) {
+                                        tabNavigator.current = tab
+                                    } else {
+                                        scope.launch { tab.onReselect(navigator) }
+                                    }
+                                },
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(56.dp)
+                                .height(32.dp)
+                                .background(
+                                    color = if (selected) {
+                                        MaterialTheme.colorScheme.secondaryContainer
+                                    } else {
+                                        Color.Transparent
+                                    },
+                                    shape = RoundedCornerShape(16.dp),
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            val badge = tabBadge(tab)
+                            val icon: @Composable () -> Unit = {
                                 Icon(
                                     painter = tab.options.icon!!,
                                     contentDescription = tab.options.title,
+                                    modifier = Modifier.size(24.dp),
+                                    tint = contentColor,
                                 )
                             }
-                        } else {
-                            Icon(
-                                painter = tab.options.icon!!,
-                                contentDescription = tab.options.title,
-                            )
+                            if (badge != null) {
+                                BadgedBox(badge = { badge() }) {
+                                    icon()
+                                }
+                            } else {
+                                icon()
+                            }
                         }
-                    },
-                    label = {
                         Text(
                             text = tab.options.title,
+                            color = contentColor,
                             style = MaterialTheme.typography.labelMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                    },
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(92.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                EinkScrollControls(
-                    pager = pager,
-                    controlWidth = 88.dp,
-                    controlHeight = 44.dp,
-                    alwaysVisible = true,
-                )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(92.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    EinkScrollControls(
+                        pager = pager,
+                        controlWidth = 88.dp,
+                        controlHeight = 44.dp,
+                        alwaysVisible = true,
+                    )
+                }
             }
         }
     }

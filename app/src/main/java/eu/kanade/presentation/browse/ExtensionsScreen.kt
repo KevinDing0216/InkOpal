@@ -203,11 +203,17 @@ private fun ExtensionContent(
                 items = items,
                 contentType = { "item" },
                 key = { item ->
-                    when (item.extension) {
-                        is Extension.Untrusted -> "extension-untrusted-${item.hashCode()}"
-                        is Extension.Installed -> "extension-installed-${item.hashCode()}"
-                        is Extension.Available -> "extension-available-${item.hashCode()}"
+                    // Keep the key independent of install state/step. In particular an untrusted
+                    // extension moves from the untrusted tail to the sorted installed list when
+                    // trusted; changing its key here made LazyColumn lose its scroll anchor and
+                    // jump to the next untrusted/uninstalled entry instead of following it.
+                    val section = when {
+                        item.extension is Extension.Available -> "available"
+                        header is ExtensionUiModel.Header.Resource &&
+                            header.textRes == MR.strings.ext_updates_pending -> "update"
+                        else -> "installed"
                     }
+                    "extension-$section-${item.extension.pkgName}"
                 },
             ) { item ->
                 ExtensionItem(
